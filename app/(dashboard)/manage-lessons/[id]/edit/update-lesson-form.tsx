@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { updateLesson } from "../../action";
 import { Lesson, Module } from "@/lib/types";
 import SubmitButton from "@/app/(dashboard)/SubmitButton";
+import ContentEditor from "@/app/(dashboard)/manage-lessons/content-editor";
 
 export default function UpdateLessonForm({ lesson, modules }: { lesson: Lesson, modules: Module[] }) {
     const [state, formAction] = useActionState(updateLesson, { message: "" })
@@ -59,17 +60,7 @@ export default function UpdateLessonForm({ lesson, modules }: { lesson: Lesson, 
                     type="text"
                 />
             </div>
-            <div className="field">
-                <label className="label" htmlFor="content">Содержание</label>
-                <input
-                    id="content"
-                    className="input"
-                    placeholder="Напишите урок"
-                    name="content"
-                    defaultValue={state.values?.content ?? lesson.content ?? ""}
-                    type="text"
-                />
-            </div>
+            <ContentEditor defaultValue={state.values?.content ?? lesson.content ?? ""} />
             <div className="field">
                 <label className="label" htmlFor="youtube_id">Видео</label>
                 <input

@@ -4,6 +4,7 @@ import { Module } from "@/lib/types";
 import { useActionState } from "react";
 import { createLesson } from "./action";
 import SubmitButton from "@/app/(dashboard)/SubmitButton";
+import ContentEditor from "./content-editor";
 
 export function LessonForm({ modules }: { modules: Module[] }) {
     const [state, formAction] = useActionState(createLesson, { message: "" })
@@ -52,17 +53,7 @@ export function LessonForm({ modules }: { modules: Module[] }) {
                     type="text"
                 />
             </div>
-            <div className="field">
-                <label className="label" htmlFor="content">Содержание</label>
-                <input
-                    id="content"
-                    className="input"
-                    placeholder="Напишите урок"
-                    name="content"
-                    defaultValue={state.values?.content}
-                    type="text"
-                />
-            </div>
+            <ContentEditor defaultValue={state.values?.content} />
             <div className="field">
                 <label className="label" htmlFor="youtube_id">Видео</label>
                 <input

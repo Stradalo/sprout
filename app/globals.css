@@ -216,4 +216,81 @@ body {
   .spinner {
     @apply inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent;
   }
+
+  /* Rendered lesson content: markdown plus KaTeX formulas. Styled from the
+     same tokens as everything else, so dark mode needs no separate rules. */
+  .lesson-prose {
+    @apply text-sm leading-relaxed text-foreground;
+  }
+
+  .lesson-prose h1 {
+    @apply mt-6 mb-2 text-2xl font-semibold tracking-tight text-foreground;
+  }
+
+  .lesson-prose h2 {
+    @apply mt-6 mb-2 text-lg font-semibold text-foreground;
+  }
+
+  .lesson-prose h3 {
+    @apply mt-4 mb-2 text-base font-semibold text-foreground;
+  }
+
+  .lesson-prose p {
+    @apply my-3;
+  }
+
+  .lesson-prose ul {
+    @apply my-3 list-disc space-y-1 pl-6;
+  }
+
+  .lesson-prose ol {
+    @apply my-3 list-decimal space-y-1 pl-6;
+  }
+
+  .lesson-prose a {
+    @apply text-brand-700 underline;
+  }
+
+  .lesson-prose strong {
+    @apply font-semibold;
+  }
+
+  .lesson-prose code {
+    @apply rounded bg-surface-hover px-1 py-0.5 text-xs;
+  }
+
+  .lesson-prose pre {
+    @apply my-3 overflow-x-auto rounded-card bg-surface-hover p-3;
+  }
+
+  .lesson-prose pre code {
+    @apply bg-transparent p-0 text-sm;
+  }
+
+  .lesson-prose blockquote {
+    @apply my-3 border-l-4 border-border pl-4 text-muted;
+  }
+
+  .lesson-prose table {
+    @apply my-3 w-full border-collapse;
+  }
+
+  .lesson-prose th,
+  .lesson-prose td {
+    @apply border border-border px-2 py-1 text-left;
+  }
+
+  .lesson-prose img {
+    @apply my-3 max-w-full rounded-card border border-border;
+  }
+
+  .lesson-prose hr {
+    @apply my-4 border-border;
+  }
+
+  /* A wide display formula scrolls inside its own block instead of stretching
+     the page. */
+  .lesson-prose .katex-display {
+    @apply overflow-x-auto overflow-y-hidden py-2;
+  }
 }

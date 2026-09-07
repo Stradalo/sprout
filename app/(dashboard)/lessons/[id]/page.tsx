@@ -1,5 +1,6 @@
 import createServerClient from "@/lib/supabase/server"
 import CommentThread from "@/app/(dashboard)/comments/comment-thread";
+import LessonContent from "../lesson-content";
 
 export default async function Lesson({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -34,6 +35,12 @@ export default async function Lesson({ params }: { params: Promise<{ id: string 
                         className="aspect-video w-full"
                         src={`https://www.youtube.com/embed/${lesson.youtube_id}`}
                     />
+                </div>
+            )}
+
+            {lesson.content && (
+                <div className="card">
+                    <LessonContent content={lesson.content} />
                 </div>
             )}
 

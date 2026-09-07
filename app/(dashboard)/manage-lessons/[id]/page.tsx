@@ -1,4 +1,5 @@
 import createServerClient from "@/lib/supabase/server"
+import LessonContent from "@/app/(dashboard)/lessons/lesson-content";
 
 export default async function Lesson({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -26,6 +27,11 @@ export default async function Lesson({ params }: { params: Promise<{ id: string 
                 <h1 className="page-title">{ lesson.title }</h1>
                 <p className="mt-2 text-muted">{ lesson.description }</p>
             </div>
+            {lesson.content && (
+                <div className="card">
+                    <LessonContent content={lesson.content} />
+                </div>
+            )}
             {lesson.youtube_id && (
                 <div className="card overflow-hidden p-0">
                     <iframe
