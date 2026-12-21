@@ -176,7 +176,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .pill.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
 .pill.hi{border-color:var(--acc);background:var(--acc-soft)}
 .stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
-.scene{height:min(62vh,560px);min-height:330px;overflow:hidden}
+.scene{height:min(calc(var(--sprout-viewport-height, 100vh) * 0.62),560px);min-height:330px;overflow:hidden}
 .side{padding:18px;display:flex;flex-direction:column;gap:12px}
 .side h2{font-size:21px}
 .side .txt p{margin:0 0 10px}
@@ -199,7 +199,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .steps button.on i{background:var(--acc);border-color:var(--acc);color:#fff}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
-@media(max-width:900px){.stage{grid-template-columns:1fr}.scene{height:52vh;min-height:300px}}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.scene{height:calc(var(--sprout-viewport-height, 100vh) * 0.52);min-height:300px}}
 
 /* ---------- practice ---------- */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -219,7 +219,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 
 /* ---------- sandbox ---------- */
 .sbx{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:14px;margin-top:14px}
-.sbx .scene{height:min(72vh,640px)}
+.sbx .scene{height:min(calc(var(--sprout-viewport-height, 100vh) * 0.72),640px)}
 .tool{display:block;width:100%;text-align:left;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);cursor:pointer;margin-bottom:6px;font-size:14px;min-height:42px}
 .tool.on{border-color:var(--acc);background:var(--acc-soft)}
 .tool small{display:block;color:var(--ink2);font-size:12px}
@@ -229,7 +229,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .meas b{font-family:var(--mono)}
 .meas button{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--ink2);font-size:16px;min-width:32px;min-height:32px}
 .selbar{font-family:var(--mono);font-size:13px;padding:8px 10px;border-radius:9px;background:var(--paper);border:1px dashed var(--line);margin-bottom:10px;min-height:38px}
-@media(max-width:1100px){.sbx{grid-template-columns:minmax(0,1fr)}.sbx .scene{height:55vh;order:-1}}
+@media(max-width:1100px){.sbx{grid-template-columns:minmax(0,1fr)}.sbx .scene{height:calc(var(--sprout-viewport-height, 100vh) * 0.55);order:-1}}
 
 /* ---------- cheatsheets ---------- */
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}

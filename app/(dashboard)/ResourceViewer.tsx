@@ -10,32 +10,58 @@ const progressKeys: Record<string, string> = {
     "kombinatorika": "komb-score",
 };
 
-export default function ResourceViewer({ resource }: { resource: MathResource }) {
-    const frameContainer = useRef<HTMLDivElement>(null);
-    const frame = useRef<HTMLIFrameElement>(null);
-    const [attempt, setAttempt] = useState(0);
-    const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
-    const [fullscreenError, setFullscreenError] = useState(false);
-    const [fullscreen, setFullscreen] = useState(false);
+function sendViewport(iframe: HTMLIFrameElement | null, scrollOnly = false) {
+    iframe?.contentWindow?.postMessage({
+        type: "sprout-math:viewport",
+        top: Math.max(0, -iframe.getBoundingClientRect().top),
+        height: window.innerHeight,
+        scrollOnly,
+    }, "*");
+}
 
-    useEffect(() => {
-        function syncFullscreen() {
-            setFullscreen(document.fullscreenElement === frameContainer.current);
-        }
-        document.addEventListener("fullscreenchange", syncFullscreen);
-        return () => document.removeEventListener("fullscreenchange", syncFullscreen);
-    }, []);
+export default function ResourceViewer({ resource }: { resource: MathResource }) {
+    const frame = useRef<HTMLIFrameElement>(null);
+    const currentPath = useRef<string | null>(null);
+    const [attempt, setAttempt] = useState(0);
+    const [height, setHeight] = useState<number>();
+    const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
 
     useEffect(() => {
         const progressKey = progressKeys[resource.slug];
-        if (!progressKey) return;
         const storageKey = `sprout:math:${resource.slug}:${progressKey}`;
+        let animationFrame = 0;
 
-        function syncProgress(event: MessageEvent) {
-            const contentWindow = frame.current?.contentWindow;
-            if (!contentWindow || event.source !== contentWindow || event.origin !== "null") return;
+        function requestLayout(event?: Event) {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = requestAnimationFrame(() => sendViewport(frame.current, event?.type === "scroll"));
+        }
 
-            const { type, key, value } = event.data ?? {};
+        function syncFrame(event: MessageEvent) {
+            const iframe = frame.current;
+            const contentWindow = iframe?.contentWindow;
+            if (!iframe || !contentWindow || event.source !== contentWindow || event.origin !== "null") return;
+
+            const data = event.data ?? {};
+            const { type, key, value } = data;
+            if (type === "sprout-math:layout") {
+                const { path, height: contentHeight } = data;
+                if (typeof path !== "string" || !path.startsWith(`/math-content/${resource.slug}/`)) return;
+                if (typeof contentHeight !== "number" || !Number.isFinite(contentHeight) || contentHeight < 1 || contentHeight > 100_000) return;
+                if (currentPath.current !== null && currentPath.current !== path && iframe.getBoundingClientRect().top < 0) {
+                    iframe.scrollIntoView({ block: "start" });
+                }
+                currentPath.current = path;
+                setHeight(Math.ceil(contentHeight));
+                setStatus("loaded");
+                return;
+            }
+            if (type === "sprout-math:scroll") {
+                if (typeof data.top === "number" && Number.isFinite(data.top) && data.top >= 0 && data.top <= iframe.offsetHeight) {
+                    window.scrollBy({ top: iframe.getBoundingClientRect().top + data.top - 16, behavior: "instant" });
+                }
+                return;
+            }
+            if (!progressKey) return;
             if (type === "sprout-math:read-progress") {
                 let saved: string | null = null;
                 try {
@@ -59,81 +85,58 @@ export default function ResourceViewer({ resource }: { resource: MathResource })
             }
         }
 
-        window.addEventListener("message", syncProgress);
-        return () => window.removeEventListener("message", syncProgress);
-    }, [resource.slug]);
+        window.addEventListener("message", syncFrame);
+        window.addEventListener("scroll", requestLayout, { passive: true });
+        window.addEventListener("resize", requestLayout);
+        requestLayout();
+        return () => {
+            window.removeEventListener("message", syncFrame);
+            window.removeEventListener("scroll", requestLayout);
+            window.removeEventListener("resize", requestLayout);
+            cancelAnimationFrame(animationFrame);
+        };
+    }, [attempt, resource.slug]);
 
     function reload() {
         setStatus("loading");
         setAttempt(value => value + 1);
-    }
-
-    async function toggleFullscreen() {
-        setFullscreenError(false);
-        try {
-            if (fullscreen) {
-                await document.exitFullscreen();
-            } else {
-                await frameContainer.current?.requestFullscreen();
-            }
-        } catch {
-            setFullscreenError(true);
-        }
+        currentPath.current = null;
     }
 
     return (
         <div className="space-y-2">
-            <div
-                ref={frameContainer}
-                className="flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-[var(--shadow-card)] [&:fullscreen]:h-dvh [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
-            >
-                <div className="flex flex-wrap items-center gap-1 border-b border-border px-2 py-1.5 sm:px-3">
-                    <button className="btn-ghost px-2.5 sm:px-4" type="button" onClick={reload}>
-                        Перезагрузить
-                    </button>
-                    <button className="btn-ghost px-2.5 sm:px-4" type="button" onClick={toggleFullscreen}>
-                        {fullscreen ? "Свернуть экран" : "На весь экран"}
-                    </button>
-                    <a className="btn-ghost px-2.5 sm:ml-auto sm:px-4" href={resource.url} target="_blank" rel="noopener noreferrer">
-                        Открыть отдельно <span aria-hidden="true">↗</span>
-                    </a>
-                </div>
-                {fullscreenError && (
-                    <p className="px-4 py-2 text-sm text-muted" role="status">
-                        Полноэкранный режим недоступен в этом браузере.
-                    </p>
+            <div className="relative">
+                {status === "loading" && (
+                    <div className="pointer-events-none absolute inset-0 grid place-content-center bg-surface text-sm text-muted" role="status">
+                        <span className="flex items-center gap-3">
+                            <span className="spinner" aria-hidden="true" /> Загрузка материала…
+                        </span>
+                    </div>
                 )}
-                <div className={fullscreen ? "relative min-h-0 flex-1" : "relative h-[max(30rem,72dvh)]"}>
-                    {status === "loading" && (
-                        <div className="pointer-events-none absolute inset-0 grid place-content-center bg-surface text-sm text-muted" role="status">
-                            <span className="flex items-center gap-3">
-                                <span className="spinner" aria-hidden="true" /> Загрузка материала…
-                            </span>
-                        </div>
-                    )}
-                    {status === "error" && (
-                        <p className="absolute inset-0 z-10 grid place-content-center bg-surface px-4 text-center text-sm text-muted" role="alert">
-                            Не удалось загрузить материал. Перезагрузите его или откройте отдельно.
-                        </p>
-                    )}
-                    <iframe
-                        key={attempt}
-                        ref={frame}
-                        className="relative block h-full w-full border-0"
-                        src={`/math-content/${resource.slug}/index.html`}
-                        title={resource.title}
-                        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
-                        referrerPolicy="no-referrer"
-                        allowFullScreen
-                        onLoad={() => setStatus("loaded")}
-                        onError={() => setStatus("error")}
-                    />
-                </div>
+                {status === "error" && (
+                    <div className="card absolute inset-x-0 top-0 z-10 space-y-2 text-sm" role="alert">
+                        <p>Не удалось загрузить материал.</p>
+                        <button className="btn-ghost" type="button" onClick={reload}>Повторить</button>
+                    </div>
+                )}
+                <iframe
+                    key={attempt}
+                    ref={frame}
+                    className="relative block w-full border-0"
+                    style={{ height: height ?? 520 }}
+                    src={`/math-content/${resource.slug}/index.html`}
+                    title={resource.title}
+                    sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
+                    referrerPolicy="no-referrer"
+                    onLoad={() => sendViewport(frame.current)}
+                    onError={() => setStatus("error")}
+                />
             </div>
             <p className="text-xs leading-relaxed text-muted">
                 Автор материала —{" "}
                 <a className="underline underline-offset-4 hover:text-foreground" href="https://github.com/mirrorsilence" target="_blank" rel="noopener noreferrer">mirrorsilence</a>.
-                {" "}Для оценки пройдите тест в Sprout.
+                {" "}
+                <a className="underline underline-offset-4 hover:text-foreground" href={resource.url} target="_blank" rel="noopener noreferrer">Оригинал ↗</a>
             </p>
         </div>
     );

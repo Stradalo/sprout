@@ -38,7 +38,7 @@ details{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}summary
 <script>
 'use strict';
 const topics=[
- ['monotone','Монотонность','10.5.1.1',String.raw`x_1<x_2\Rightarrow f(x_1)<f(x_2)\text{ (рост)};\quad x_1<x_2\Rightarrow f(x_1)>f(x_2)\text{ (убывание)}`,
+ ['monotone','Монотонность','10.5.1.1',String.raw`\begin{aligned}x_1<x_2&\Rightarrow f(x_1)<f(x_2)\quad\text{(рост)}\\ x_1<x_2&\Rightarrow f(x_1)>f(x_2)\quad\text{(убывание)}\end{aligned}`,
  'Сравни значения функции для любой пары аргументов слева направо. Для нестрогой монотонности используют нестрогие знаки.',
  String.raw`Для $f(x)=x^2$ разность $f(x_2)-f(x_1)=(x_2-x_1)(x_2+x_1)$. При $0\le x_1<x_2$ она положительна, а при $x_1<x_2\le0$ отрицательна.`,
  'На каком промежутке квадрат строго убывает?',['x ≤ 0','x ≥ 0','На всей прямой'],0,'Слева от нуля при движении вправо значения квадрата уменьшаются.'],
@@ -173,7 +173,10 @@ function openTopic(id){
  $('controls').insertAdjacentHTML('beforeend','<label for="slider">'+label+' · <output id="value"></output></label><input id="slider" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">');
  $('slider').oninput=e=>{value=Number(e.target.value);draw();};
  document.querySelectorAll('#routes a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+key));draw();typeset();
- if(found)$('topic').scrollIntoView({block:'start'});
+ if(found){
+  if(window.SproutMathScroll)window.SproutMathScroll($('topic'));
+  else $('topic').scrollIntoView({block:'start'});
+ }
 }
 topics.forEach(([id,title],i)=>{
  const a=document.createElement('a');a.href='#'+id;

@@ -31,7 +31,8 @@ function button(text, action, className) {
 
 function show(target) {
   target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: 'start' });
+  if (window.SproutMathScroll) window.SproutMathScroll(target);
+  else target.scrollIntoView({ block: 'start' });
 }
 
 function choices(container, prompt, answers, onAnswer) {

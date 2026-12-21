@@ -21,7 +21,7 @@ main{max-width:1700px;margin:auto;padding:0 clamp(14px,4vw,64px)}
 .breadcrumbs a:hover{color:var(--gold)}
 .breadcrumbs [aria-current]{color:var(--ink)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,322px);gap:18px;align-items:stretch}
-.map-frame{height:clamp(540px,calc(100svh - 188px),860px);isolation:isolate;position:relative;overflow:hidden;border:1px solid #4d483b;background:#141b1c;box-shadow:0 14px 50px #0003}
+.map-frame{height:clamp(540px,calc(var(--sprout-viewport-height, 100svh) - 188px),860px);isolation:isolate;position:relative;overflow:hidden;border:1px solid #4d483b;background:#141b1c;box-shadow:0 14px 50px #0003}
 .map-frame::after{content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid #b79b6434;background:linear-gradient(#d6b87a,#d6b87a) top left/15px 1px,linear-gradient(#d6b87a,#d6b87a) top left/1px 15px,linear-gradient(#d6b87a,#d6b87a) bottom right/15px 1px,linear-gradient(#d6b87a,#d6b87a) bottom right/1px 15px;background-repeat:no-repeat}
 #map,#markers{position:absolute;inset:0;width:100%;height:100%}
 #map{touch-action:none;cursor:grab}
@@ -45,7 +45,7 @@ main{max-width:1700px;margin:auto;padding:0 clamp(14px,4vw,64px)}
 .scale{position:absolute;display:flex;left:24px;bottom:25px;pointer-events:none}
 .scale span{width:22px;height:6px;border:1px solid #b59f73}
 .scale span:nth-child(odd){background:#b59f73}
-.panel{min-width:0;max-height:clamp(540px,calc(100svh - 188px),860px);overflow:auto;scrollbar-color:#665e4a #171c1c;border:1px solid #464139;background:linear-gradient(150deg,#242621,#161b1b 56%);padding:24px;box-shadow:0 14px 50px #0003}
+.panel{min-width:0;max-height:clamp(540px,calc(var(--sprout-viewport-height, 100svh) - 188px),860px);overflow:auto;scrollbar-color:#665e4a #171c1c;border:1px solid #464139;background:linear-gradient(150deg,#242621,#161b1b 56%);padding:24px;box-shadow:0 14px 50px #0003}
 .emblem{width:125px;height:120px;margin:0 auto 19px;position:relative;display:grid;place-items:center;color:var(--accent);background:radial-gradient(circle,#b39b6431 0,transparent 65%)}
 .emblem::before,.emblem::after{content:"";position:absolute;inset:11px;border:1px solid currentColor;border-radius:50%;opacity:.65}
 .emblem::before{border-style:dashed;animation:spin 35s linear infinite}
@@ -82,7 +82,7 @@ dialog section p{line-height:1.6;color:#dedacc}
 .directory-region .directory-topic{border-color:transparent;background:#161c1a;padding-left:18px}
 @media (min-width:1050px) and (min-height:850px){.panel{padding:29px}.emblem{margin-top:9px;margin-bottom:25px}.panel-list button{min-height:42px}}
 @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr) 265px;gap:12px}.panel{padding:17px}.marker-label{font-size:12px}}
-@media (max-width:740px){.masthead{height:61px;gap:12px}.brand{font-size:22px}.brand-mark{width:29px;height:29px}.grade{display:none}.breadcrumbs{min-height:46px;padding:8px 0}.layout{grid-template-columns:1fr}.map-frame{height:clamp(390px,65svh,560px)}.panel{max-height:none;padding:18px}.emblem{height:94px;width:94px;margin:0 auto 11px}.emblem canvas{width:68px;height:68px}.chart-label{top:16px;left:14px;font-size:10px}.compass{right:16px;top:18px}.compass span{font-size:40px}.map-actions{right:14px;bottom:15px}.pin .marker-label{max-width:100px}.marker-label{font-size:11px;padding:3px 4px}footer{font-size:10px;line-height:1.4}}
+@media (max-width:740px){.masthead{height:61px;gap:12px}.brand{font-size:22px}.brand-mark{width:29px;height:29px}.grade{display:none}.breadcrumbs{min-height:46px;padding:8px 0}.layout{grid-template-columns:1fr}.map-frame{height:clamp(390px,calc(var(--sprout-viewport-height, 100svh) * .65),560px)}.panel{max-height:none;padding:18px}.emblem{height:94px;width:94px;margin:0 auto 11px}.emblem canvas{width:68px;height:68px}.chart-label{top:16px;left:14px;font-size:10px}.compass{right:16px;top:18px}.compass span{font-size:40px}.map-actions{right:14px;bottom:15px}.pin .marker-label{max-width:100px}.marker-label{font-size:11px;padding:3px 4px}footer{font-size:10px;line-height:1.4}}
 @media (max-width:430px){.marker-label{max-width:98px;white-space:normal}.marker-dot{height:18px;width:18px}.marker-dot b{font-size:13px}.marker{gap:4px}.pin .marker-label{max-width:79px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
