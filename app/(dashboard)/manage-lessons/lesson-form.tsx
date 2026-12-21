@@ -55,11 +55,11 @@ export function LessonForm({ modules }: { modules: Module[] }) {
             </div>
             <ContentEditor defaultValue={state.values?.content} />
             <div className="field">
-                <label className="label" htmlFor="youtube_id">Видео</label>
+                <label className="label" htmlFor="youtube_id">Ссылка на YouTube (необязательно)</label>
                 <input
                     id="youtube_id"
                     className="input"
-                    placeholder="Вставьте ссылку на урок"
+                    placeholder="https://www.youtube.com/watch?v=…"
                     name="youtube_id"
                     defaultValue={state.values?.youtube_url}
                     type="text"

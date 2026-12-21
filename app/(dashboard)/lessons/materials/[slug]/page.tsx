@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getMathMaterial } from "@/lib/math-resources";
-import MathResourcePage from "../../MathResourcePage";
+import { getMathResource } from "@/lib/math-resources";
+import MathResourcePage from "../../../MathResourcePage";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    const material = getMathMaterial(slug);
+    const material = getMathResource(slug);
     if (!material) notFound();
 
     return {
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MaterialPage({ params }: Props) {
     const { slug } = await params;
-    const material = getMathMaterial(slug);
+    const material = getMathResource(slug);
     if (!material) notFound();
 
     return <MathResourcePage resource={material} />;

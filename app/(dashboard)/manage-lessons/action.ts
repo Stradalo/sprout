@@ -21,7 +21,7 @@ export async function createLesson(prevState: LessonFormState, formData: FormDat
     const content = formData.get("content") as string | null
     const module_id = (formData.get("module_id") as string | null) || null
     const published = formData.get("published") !== null
-    const youtube_url = formData.get("youtube_id") as string | null
+    const youtube_url = (formData.get("youtube_id") as string | null)?.trim() ?? ""
     const youtube_id = extractYoutubeId(youtube_url)
 
     const author_id = user.id
@@ -32,7 +32,7 @@ export async function createLesson(prevState: LessonFormState, formData: FormDat
         content: content ?? undefined,
         module_id: module_id ?? undefined,
         published,
-        youtube_url: youtube_url ?? undefined
+        youtube_url
     }
 
     if (!title) {
@@ -44,7 +44,7 @@ export async function createLesson(prevState: LessonFormState, formData: FormDat
     }
 
     if (youtube_url && youtube_id === null) {
-        return { message: "Неправильный формат ссылки", values }
+        return { message: "Введите ссылку на видео YouTube или оставьте поле пустым", values }
     }
 
     const { error: errorLesson } = await supabase
@@ -56,6 +56,7 @@ export async function createLesson(prevState: LessonFormState, formData: FormDat
     }
 
     revalidatePath('/manage-lessons')
+    revalidatePath('/lessons')
     return redirect('/manage-lessons')
 }
 
@@ -81,6 +82,7 @@ export async function deleteLesson(formData: FormData) {
     }
 
     revalidatePath('/manage-lessons')
+    revalidatePath('/lessons')
     return redirect('/manage-lessons')
 }
 
@@ -99,7 +101,7 @@ export async function updateLesson(prevState: LessonFormState, formData: FormDat
     const content = formData.get("content") as string | null
     const module_id = (formData.get("module_id") as string | null) || null
     const published = formData.get("published") !== null
-    const youtube_url = formData.get("youtube_id") as string | null
+    const youtube_url = (formData.get("youtube_id") as string | null)?.trim() ?? ""
     const youtube_id = extractYoutubeId(youtube_url)
 
     const values = {
@@ -108,7 +110,7 @@ export async function updateLesson(prevState: LessonFormState, formData: FormDat
         content: content ?? undefined,
         module_id: module_id ?? undefined,
         published,
-        youtube_url: youtube_url ?? undefined
+        youtube_url
     }
 
     if (!title) {
@@ -120,7 +122,7 @@ export async function updateLesson(prevState: LessonFormState, formData: FormDat
     }
 
     if (youtube_url && youtube_id === null) {
-        return { message: "Неправильный формат ссылки", values }
+        return { message: "Введите ссылку на видео YouTube или оставьте поле пустым", values }
     }
 
     const { error: errorLesson } = await supabase
@@ -134,5 +136,6 @@ export async function updateLesson(prevState: LessonFormState, formData: FormDat
     }
 
     revalidatePath('/manage-lessons')
+    revalidatePath('/lessons')
     return redirect('/manage-lessons')
 }

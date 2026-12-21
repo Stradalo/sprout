@@ -99,6 +99,10 @@ export const mathMaterials: Material[] = [
     },
 ];
 
-export function getMathMaterial(slug: string) {
-    return mathMaterials.find(material => material.slug === slug);
+export function getMathResource(slug: string) {
+    return slug === formulaAtlas.slug ? formulaAtlas : mathMaterials.find(material => material.slug === slug);
+}
+
+export function mathResourcePath(slug: string) {
+    return `/lessons/materials/${slug}`;
 }

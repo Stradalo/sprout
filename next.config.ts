@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/atlas", destination: "/lessons/materials/atlas-formul", permanent: true },
+      { source: "/materials", destination: "/lessons#materials", permanent: true },
+      { source: "/materials/:slug", destination: "/lessons/materials/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
