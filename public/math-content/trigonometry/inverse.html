@@ -1,0 +1,42 @@
+<!doctype html><html lang="ru" data-study="trigonometry"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Обратные функции · Тригонометрия</title><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="course.css?v=4"><script src="/math-content/sprout-progress.js"></script>
+<script defer src="app.js?v=6"></script><script defer src="katex.min.js"></script><script defer src="formulas.js?v=5"></script><script defer src="latex.js?v=1"></script><script defer src="curriculum.js?v=3"></script><script defer src="course.js?v=5"></script><link rel="stylesheet" href="/math-content/sprout-theme.css">
+<script defer src="/math-content/sprout-links.js"></script>
+<header><a href="index.html">Тригонометрия <small>10 класс</small></a><nav aria-label="Разделы"><a href="index.html" aria-current="page">Обратные функции</a><a href="equations.html">Уравнения</a><a href="inequalities.html">Неравенства</a><a href="practice.html">Задачи</a><a href="sheet.html">Шпаргалка</a><a href="sandbox.html">Песочница</a></nav></header><main><section id="inverse"><div class="intro"><div><p class="eyebrow">10.2А · Уроки 65–70</p><h1>Как из числа<br>получить угол?</h1><p>Одному значению синуса могут соответствовать разные углы. Чтобы получить обратную функцию, оставляем одну ветвь, на которой каждое допустимое значение встречается один раз.</p></div><img src="cover.webp" alt="" width="800" height="400"></div>
+<div class="panel"><h2>От графика к обратной функции</h2><div class="stepper" aria-label="Этапы построения">
+<button data-stage="0" aria-pressed="true">1. Исходный график</button>
+<button data-stage="1" aria-pressed="false">2. Выбрать ветвь</button>
+<button data-stage="2" aria-pressed="false">3. Отразить ветвь</button>
+</div><p id="stage-note"></p><label>Функция <select id="inverse-kind"></select></label><label class="slider">Значение a <output id="inverse-a"></output><input id="inverse-input" type="range" min="-2" max="2" step=".01" value=".5"></label><p id="inverse-range"></p><div class="visuals"><div><canvas id="inverse-graph" role="img" aria-label="Выделенная ветвь прямой функции и её отражение относительно y = x"></canvas><p id="inverse-legend" class="legend"></p></div><div><canvas id="inverse-circle" role="img" aria-label="Главная ветвь на единичной окружности"></canvas><p id="circle-note" class="legend"></p></div></div><p id="inverse-result" class="result" aria-live="polite"></p></div>
+<div class="panel" id="unit-circle-explained">
+  <h2>Как читать единичную окружность</h2>
+  <div class="trig-visuals">
+    <canvas id="angle-circle-diagram" role="img" aria-label="Единичная окружность с углом θ и проекциями точки на оси u и v"></canvas>
+    <div><p>У окружности радиус 1. Отсчитай угол θ от положительной полуоси u против часовой стрелки. Радиус попадёт в точку <strong>P(cos θ; sin θ)</strong>.</p>
+      <p>Горизонтальная проекция даёт косинус, вертикальная — синус.</p><span class="math-line">\(u=\cos\theta,\qquad v=\sin\theta\)</span><details class="lesson-fold"><summary>Тангенс и котангенс</summary><span class="math-line">\(\operatorname{tg}\theta=\frac{v}{u}\quad(u\ne 0)\)</span><span class="math-line">\(\operatorname{ctg}\theta=\frac{u}{v}\quad(v\ne 0)\)</span></details>
+      <label class="trig-range">Угол θ <output id="angle-circle-value"></output><input id="angle-circle-slider" type="range" min="0" max="360" value="30"></label>
+      <p id="angle-circle-result" class="result"></p>
+      <p class="legend">Попробуй 30° и 150°. Высота одинакова, а горизонтальные координаты противоположны. Именно поэтому одному синусу могут соответствовать два угла за оборот.</p>
+    </div>
+  </div>
+</div>
+<div class="panel" id="triangle">
+  <h2>Найти угол по сторонам прямоугольного треугольника</h2>
+  <div class="trig-visuals">
+    <canvas id="triangle-diagram" role="img" aria-label="Прямоугольный треугольник с углом θ. Катет a напротив угла, катет b прилежит к углу, c — гипотенуза."></canvas>
+    <div>
+      <p>Смотри на угол θ. Катет <strong>a</strong> лежит напротив него, <strong>b</strong> прилежит к нему, а <strong>c</strong> — гипотенуза. Выбери отношение двух известных сторон и примени обратную функцию.</p>
+      <div class="trig-ratios"><span>sin θ = a/c</span><span>cos θ = b/c</span><span>tg θ = a/b</span><span>ctg θ = b/a</span></div>
+      <div class="triangle-controls">
+        <label>Катет a <input id="triangle-opposite" type="number" min="0" step="any" value="3"></label>
+        <label>Катет b <input id="triangle-adjacent" type="number" min="0" step="any" value="4"></label>
+        <label>Известное отношение <select id="triangle-kind"><option value="sin">sin θ = a/c</option><option value="cos">cos θ = b/c</option><option value="tg">tg θ = a/b</option><option value="ctg">ctg θ = b/a</option></select></label>
+      </div>
+      <div class="course-actions"><button type="button" data-triangle="classic">Стороны 3, 4, 5</button><button type="button" data-triangle="thirty">Угол 30°</button><button type="button" data-triangle="fortyfive">Угол 45°</button></div>
+      <p id="triangle-result" class="result"></p>
+      <p class="legend">Синяя сторона стоит в числителе, золотая — в знаменателе. Угол прямоугольного треугольника здесь острый. Для отрицательных значений и углов вне первой четверти используй окружность и главную ветвь.</p>
+    </div>
+  </div>
+  <p><a class="course-btn" href="practice.html?goal=10.2.4.2#worked">Эталон и задачи по определению</a></p>
+</div>
+<div class="card"><h3>Свойства выбранной функции</h3><dl id="inverse-properties" class="properties"></dl></div>
+<div class="card"><h3>Почему оставляем именно эту дугу?</h3><p id="branch-reason"></p></div><details id="inverse-identities-panel" class="panel lesson-fold"><summary>Свойства и тождества обратных функций</summary><div id="inverse-identities"></div></details></section></main></html>

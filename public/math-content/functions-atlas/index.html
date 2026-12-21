@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru" data-study="functions-atlas">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151d1b">
+<title>Атлас функций · 10.1А</title>
+<script>window.MathJax={ options: {enableMenu: false},tex:{inlineMath:[['$','$']]},startup:{typeset:false}};</script>
+<script defer src="/math-content/shared/mathjax/es5/tex-chtml.js"></script>
+<style>
+:root{--ink:#232d27;--muted:#526056;--paper:#fff9e9;--line:#d9ccb0;--teal:#147c70;--gold:#f2c469;--dark:#17231f}
+*{box-sizing:border-box}body{margin:0;background:#eae1cb;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--dark);color:#fff0ca;padding:12px 16px}header div,main{max-width:1140px;margin:auto}header div{display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:inherit;text-decoration:none;font-weight:750}
+main{padding:18px 14px}h1,h2{font-family:Georgia,serif;line-height:1.07;margin:0 0 10px}h1{font-size:clamp(2rem,6vw,3.7rem)}h2{font-size:clamp(1.5rem,4vw,2.2rem)}p{margin:8px 0 13px}.over{font-size:.8rem;font-weight:800;letter-spacing:.09em;color:var(--muted)}
+.map{padding:17px;border:1px solid #40564d;border-radius:15px;background:radial-gradient(ellipse at 70% 30%,#33473b,#192923 70%);color:#fff0ca;margin:14px 0}.map h2{font-size:1.35rem}
+nav.routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.routes a{min-height:60px;display:flex;gap:8px;align-items:center;padding:10px;color:#fff0ca;text-decoration:none;border:1px solid #657a67;border-radius:10px;background:#24372e;font-weight:680;line-height:1.2}
+.routes a span{color:var(--gold);font-family:monospace}.routes a[aria-current=true]{background:#f6d493;color:#263127}.routes a[aria-current=true] span{color:#5a460d}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}.formula{padding:10px;border-radius:8px;background:#efe7d1;overflow-x:auto}.graph{width:100%;height:auto;display:block;background:#fcf7e9;border:1px solid var(--line);border-radius:9px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;margin:8px 0}
+.controls{display:grid;gap:5px}input[type=range]{width:100%;height:34px;accent-color:var(--teal)}select,button{font:inherit;color:inherit;background:#fffdf5;border:1px solid #a89a7d;border-radius:8px;min-height:44px;padding:6px 9px}
+button{cursor:pointer}button:hover,.routes a:hover{outline:2px solid var(--teal)}:focus-visible{outline:3px solid #a6540e;outline-offset:2px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}summary{cursor:pointer;font-weight:750}.choices{display:flex;gap:6px;flex-wrap:wrap}.legend i{font-style:normal;font-weight:800}.good{color:#17634e}.muted,footer{color:var(--muted)}footer{padding:18px 0}#topic{scroll-margin-top:8px}a{color:var(--teal)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}nav.routes{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:390px){main{padding-inline:9px}.map,.card{padding:10px}.routes a{padding:7px;font-size:.94rem}}
+</style>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<script defer src="/math-content/sprout-links.js"></script>
+</head>
+<body>
+<header><div><a href="#map">✥ Атлас функций</a><span>10 класс · I четверть</span></div></header>
+<main><div class="over">10.1А · 18 УРОКОВ</div><h1>Функции и их свойства</h1><p class="muted">Выбери тему, измени параметр на графике и проверь, что означает формула.</p>
+<section class="map" id="map"><h2>Карта тем</h2><nav class="routes" id="routes" aria-label="Темы атласа"></nav></section>
+<section id="topic" class="grid" aria-label="Выбранная тема">
+<div class="card"><h2 id="graphTitle">График</h2><svg class="graph" id="graph" viewBox="0 0 440 340" role="img" aria-labelledby="graphTitle caption"></svg><div class="legend" id="legend"></div><div class="controls" id="controls"></div><p id="caption" aria-live="polite"></p></div>
+<article class="card"><div class="over" id="goal"></div><h2 id="title"></h2><p class="formula" id="formula" tabindex="0"></p><p id="meaning"></p>
+<details open><summary>Как применять</summary><p id="example"></p></details>
+<details id="exercise"><summary>Проверь себя</summary><p id="question"></p><div class="choices" id="choices"></div><p id="feedback" aria-live="polite"></p></details>
+</article></section><footer>По КТП 10 класса на 2026–27 учебный год, раздел 10.1А «Функции и их свойства». <a href="#map">К карте ↑</a></footer></main>
+<script>
+'use strict';
+const topics=[
+ ['monotone','Монотонность','10.5.1.1',String.raw`x_1<x_2\Rightarrow f(x_1)<f(x_2)\text{ (рост)};\quad x_1<x_2\Rightarrow f(x_1)>f(x_2)\text{ (убывание)}`,
+ 'Сравни значения функции для любой пары аргументов слева направо. Для нестрогой монотонности используют нестрогие знаки.',
+ String.raw`Для $f(x)=x^2$ разность $f(x_2)-f(x_1)=(x_2-x_1)(x_2+x_1)$. При $0\le x_1<x_2$ она положительна, а при $x_1<x_2\le0$ отрицательна.`,
+ 'На каком промежутке квадрат строго убывает?',['x ≤ 0','x ≥ 0','На всей прямой'],0,'Слева от нуля при движении вправо значения квадрата уменьшаются.'],
+ ['bounds','Ограниченность','10.5.1.2',String.raw`m\le f(x)\le M\quad\text{для всех }x\in D(f)`,
+ 'График ограниченной функции помещается в горизонтальную полосу. Функция может иметь только верхнюю или только нижнюю границу.',
+ String.raw`Для $f(x)=a\sin x$ границы равны $-|a|$ и $|a|$. А $x^2$ на всей прямой ограничена только снизу.`,
+ 'Имеет ли x² на всей прямой верхнюю границу?',['Да','Нет'],1,'Значение x² растёт без ограничения при увеличении |x|.'],
+ ['parity','Чётность','10.5.1.3',String.raw`f(-x)=f(x)\text{ (чётная)};\qquad f(-x)=-f(x)\text{ (нечётная)}`,
+ 'Сначала проверь симметрию области определения относительно нуля. Затем сравни значения в противоположных точках.',
+ String.raw`График $x^2/3$ симметричен относительно оси $Oy$, а график $x^3/9$ — относительно начала координат.`,
+ 'Какая симметрия у графика нечётной функции?',['Относительно Oy','Относительно начала координат'],1,'Точка (x, y) переходит в точку (−x, −y).'],
+ ['period','Периодичность','10.5.1.3',String.raw`f(x+T)=f(x),\quad T>0`,
+ 'Сдвиг на период переносит график в себя. Область определения тоже сохраняется при сдвигах на плюс и минус период.',
+ String.raw`Для $\sin(kx)$ при $k>0$ наименьший положительный период $T=\frac{2\pi}{k}$. На графике две отмеченные точки находятся ровно на один период друг от друга.`,
+ 'Что станет с периодом sin x после замены x на 2x?',['Удвоится','Уменьшится вдвое','Не изменится'],1,'Новый аргумент должен пройти 2π, поэтому x достаточно пройти π.'],
+ ['inverse-test','Существует ли обратная?','10.5.1.5',String.raw`f(x_1)=f(x_2)\Rightarrow x_1=x_2`,
+ 'У каждого значения из множества значений должен быть ровно один прообраз. Горизонтальная прямая пересекает график не более одного раза.',
+ String.raw`У $x^2$ на всей прямой два прообраза для каждого положительного значения. На $[0,+\infty)$ остаётся один, поэтому существует обратная функция.`,
+ 'Обратима ли x² на всей числовой прямой?',['Да','Нет'],1,'Например, и −2, и 2 дают значение 4.'],
+ ['inverse','График обратной функции','10.5.1.6',String.raw`(a,b)\mapsto(b,a),\qquad D(f^{-1})=E(f),\quad E(f^{-1})=D(f)`,
+ 'Для обратной функции вход и выход меняются местами. График отражается относительно прямой y = x.',
+ String.raw`Из $y=2x+1$ выразим $x=(y-1)/2$, затем поменяем обозначения: $f^{-1}(x)=(x-1)/2$. Запись $f^{-1}$ обозначает обратную функцию.`,
+ 'Какая точка соответствует (1, 3) на графике обратной?',['(1, 3)','(3, 1)','(−1, −3)'],1,'Координаты меняются местами.'],
+ ['composition','Композиция','10.5.1.7',String.raw`(f\circ g)(x)=f(g(x)),\qquad x\in D(g),\ g(x)\in D(f)`,
+ 'Сначала выполни внутреннюю функцию, затем подставь результат во внешнюю. Порядок обычно важен.',
+ String.raw`Если $f(x)=x^2$ и $g(x)=x+1$, то $(f\circ g)(x)=(x+1)^2$, а $(g\circ f)(x)=x^2+1$.`,
+ 'Чему равно (f ∘ g)(2) при f(x)=x², g(x)=x+1?',['5','9','4'],1,'Сначала g(2)=3, затем f(3)=9.']
+];
+const $=id=>document.getElementById(id);
+const modes={monotone:['Правая ветвь','Левая ветвь'],parity:['Чётная','Нечётная','Ни та ни другая'],
+ 'inverse-test':['Вся прямая','Только x ≥ 0'],inverse:['Линейная','Квадрат при x ≥ 0'],composition:['Сначала g, потом f','Сначала f, потом g']};
+const controls={
+ monotone:['Аргумент второй точки',0,3,.1,2],bounds:['Амплитуда a',-3,3,.1,2],
+ parity:['Аргумент x',0,3,.1,2],period:['Коэффициент k',1,3,.1,1.4],
+ 'inverse-test':['Высота горизонтальной прямой',-1,6,.25,4],inverse:['Аргумент x',0,2.5,.1,1],composition:['Аргумент x',-2,2,.1,1]
+};
+const colors=['#147c70','#a23f78','#80551b'];
+const fmt=n=>Number(n.toFixed(2)).toLocaleString('ru');
+let current,mode=0,value,mathJob=Promise.resolve();
+function typeset(){
+ if(window.MathJax?.startup?.promise)mathJob=mathJob.catch(()=>{}).then(()=>MathJax.startup.promise).then(()=>MathJax.typesetPromise([$('topic')]));
+}
+window.addEventListener('load',typeset);
+function data(){
+ const id=current[0], v=value;
+ let curves=[],dots=[],lines=[],range=[-4,4,-3,7],caption='';
+ const curve=(f,name,from=-Infinity,to=Infinity,color=0)=>curves.push({f,name,from,to,color});
+ const point=(x,y,name,color=0)=>dots.push([x,y,name,color]);
+ const line=(a,b,color=2)=>lines.push([a,b,color]);
+ if(id==='monotone'){
+  const a=mode?-3:0,b=mode?-v:v;
+  curve(x=>x*x,'y = x²',mode?-3:0,mode?0:3);
+  point(a,a*a,'A');point(b,b*b,'B',1);range=[-3.6,3.6,-1,10];
+  caption='A: '+fmt(a)+' → '+fmt(a*a)+'. B: '+fmt(b)+' → '+fmt(b*b)+'. '+(a===b?'Точки совпали. Измени аргумент B.':mode?'Вправо по левой ветви значения убывают.':'Вправо по правой ветви значения возрастают.');
+ }else if(id==='bounds'){
+  curve(x=>v*Math.sin(x),'y = a sin x');range=[-7,7,-4,4];
+  line([-7,Math.abs(v)],[7,Math.abs(v)]);line([-7,-Math.abs(v)],[7,-Math.abs(v)]);
+  caption='Нижняя граница: '+fmt(-Math.abs(v))+'. Верхняя: '+fmt(Math.abs(v))+'.';
+ }else if(id==='parity'){
+  const f=[x=>x*x/3,x=>x*x*x/9,x=>x*x/3+x/2][mode];
+  curve(f,['y = x²/3','y = x³/9','y = x²/3 + x/2'][mode]);
+  point(-v,f(-v),'A');point(v,f(v),'B',1);line([-v,f(-v)],[v,f(v)]);
+  range=[-4,4,-5.5,7];caption='f(−x) = '+fmt(f(-v))+' · f(x) = '+fmt(f(v))+'. Сравни точки и проверь симметрию на всём графике.';
+ }else if(id==='period'){
+  const t=2*Math.PI/v,x=-1;
+  range=[-7,7,-1.65,1.65];
+  curve(x=>Math.sin(v*x),'y = sin(kx)');point(x,Math.sin(v*x),'A');point(x+t,Math.sin(v*x),'B',1);
+  line([x,Math.sin(v*x)],[x+t,Math.sin(v*x)]);
+  caption='A и B на одинаковой высоте. Разница аргументов — период, около '+fmt(t)+' рад.';
+ }else if(id==='inverse-test'){
+  curve(x=>x*x,'y = x²',mode?0:-Infinity);line([-4,v],[4,v]);
+  if(v>=0)point(Math.sqrt(v),v,'A');if(!mode&&v>0)point(-Math.sqrt(v),v,'B',1);
+  caption=v<0?'Нет пересечений. Высота ниже множества значений.':v===0||mode?'На этой высоте одно пересечение.':'Два пересечения на одной высоте. У этого значения два прообраза.';
+ }else if(id==='inverse'){
+  const f=mode?x=>x*x:x=>2*x+1, inv=mode?Math.sqrt:x=>(x-1)/2,y=f(v);
+  range=[-2,7,-2,7];curve(f,mode?'y = x², x ≥ 0':'y = 2x + 1',mode?0:-Infinity);
+  curve(inv,mode?'y = √x':'y = (x − 1)/2',mode?0:-Infinity,Infinity,1);
+  line([-2,-2],[7,7]);line([v,y],[y,v]);point(v,y,'A');point(y,v,'A′',1);
+  caption='Отражение относительно y = x: A('+fmt(v)+'; '+fmt(y)+') → A′('+fmt(y)+'; '+fmt(v)+').';
+ }else{
+  const a=x=>(x+1)**2,b=x=>x*x+1, result=mode?b:a;
+  curve(a,'f(g(x))',-Infinity,Infinity,0);curve(b,'g(f(x))',-Infinity,Infinity,1);
+  point(v,result(v),'P',mode);range=[-4,4,-1,11];
+  caption=mode?'x = '+fmt(v)+' → f(x) = '+fmt(v*v)+' → g(f(x)) = '+fmt(result(v)): 'x = '+fmt(v)+' → g(x) = '+fmt(v+1)+' → f(g(x)) = '+fmt(result(v));
+ }
+ return {curves,dots,lines,range,caption};
+}
+function draw(){
+ const {curves,dots,lines,range,caption}=data();
+ const [xmin,xmax,ymin,ymax]=range;
+ const k=Math.min(390/(xmax-xmin),284/(ymax-ymin));
+ const X=x=>220+(x-(xmax+xmin)/2)*k,Y=y=>165-(y-(ymax+ymin)/2)*k;
+ const left=X(xmin),right=X(xmax),top=Y(ymax),bottom=Y(ymin);
+ const seg=(a,b,style)=>'<line x1="'+X(a[0])+'" y1="'+Y(a[1])+'" x2="'+X(b[0])+'" y2="'+Y(b[1])+'" '+style+'/>';
+ let grid='',ticks='';
+ for(let x=Math.ceil(xmin);x<=xmax;x++){grid+=seg([x,ymin],[x,ymax],'stroke="#ddd4bd"');if(x)ticks+='<text x="'+X(x)+'" y="'+(Y(0)+15)+'" text-anchor="middle">'+x+'</text>';}
+ for(let y=Math.ceil(ymin);y<=ymax;y++){grid+=seg([xmin,y],[xmax,y],'stroke="#ddd4bd"');if(y)ticks+='<text x="'+(X(0)-7)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+y+'</text>';}
+ let paths='';
+ for(const {f,from,to,color} of curves){
+  const a=Math.max(xmin,from),b=Math.min(xmax,to);let d='';
+  for(let j=0;j<=240;j++){const x=a+(b-a)*j/240;d+=(j?'L':'M')+X(x).toFixed(2)+' '+Y(f(x)).toFixed(2);}
+  paths+='<path d="'+d+'" fill="none" stroke="'+colors[color]+'" stroke-width="3"/>';
+ }
+ const refs=lines.map(([a,b,c])=>seg(a,b,'stroke="'+colors[c]+'" stroke-dasharray="6 4" stroke-width="2"')).join('');
+ const marks=dots.map(([x,y,name,color])=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5" fill="'+colors[color]+'" stroke="white" stroke-width="1.5"/><text x="'+(X(x)+7)+'" y="'+(Y(y)-8)+'" fill="'+colors[color]+'" font-weight="bold">'+name+'</text>').join('');
+ $('graph').innerHTML='<defs><clipPath id="plot"><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"/></clipPath></defs>'+grid+
+  seg([xmin,0],[xmax,0],'stroke="#383e36" stroke-width="1.5"')+seg([0,ymin],[0,ymax],'stroke="#383e36" stroke-width="1.5"')+
+  '<g font-size="12" fill="#465249">'+ticks+'<text x="'+(right+5)+'" y="'+(Y(0)-5)+'">x</text><text x="'+(X(0)+7)+'" y="'+(top-6)+'">y</text></g><g clip-path="url(#plot)">'+refs+paths+'</g>'+marks;
+ $('caption').textContent=caption;
+ $('legend').innerHTML=curves.map(({name,color})=>'<span><i style="color:'+colors[color]+'">━</i> '+name+'</span>').join('');
+ $('value').textContent=fmt(value);
+}
+function openTopic(id){
+ const found=topics.find(t=>t[0]===id);
+ current=found??current??topics[0];mode=0;value=controls[current[0]][4];
+ window.MathJax?.typesetClear?.([$('topic')]);
+ const [key,title,goal,formula,meaning,example,question,choices,answer,reason]=current;
+ $('goal').textContent=goal;$('title').textContent=title;$('graphTitle').textContent=title+' · график';
+ $('formula').textContent='$'+formula+'$';$('meaning').textContent=meaning;$('example').textContent=example;$('question').textContent=question;
+ $('feedback').textContent='';$('exercise').open=false;
+ $('choices').replaceChildren(...choices.map((choice,i)=>{
+  const b=document.createElement('button');b.textContent=choice;
+  b.onclick=()=>{$('feedback').className=i===answer?'good':'muted';$('feedback').textContent=(i===answer?'Верно. ':'Попробуй ещё. ')+reason;};return b;
+ }));
+ const [label,min,max,step]=controls[key];
+ $('controls').replaceChildren();
+ if(modes[key]){
+  const wrap=document.createElement('label'),select=document.createElement('select');
+  wrap.append('Вид графика ',select);modes[key].forEach((name,i)=>select.add(new Option(name,i)));
+  select.onchange=()=>{mode=Number(select.value);draw();};$('controls').append(wrap);
+ }
+ $('controls').insertAdjacentHTML('beforeend','<label for="slider">'+label+' · <output id="value"></output></label><input id="slider" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">');
+ $('slider').oninput=e=>{value=Number(e.target.value);draw();};
+ document.querySelectorAll('#routes a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+key));draw();typeset();
+ if(found)$('topic').scrollIntoView({block:'start'});
+}
+topics.forEach(([id,title],i)=>{
+ const a=document.createElement('a');a.href='#'+id;
+ const dot=document.createElement('span');dot.textContent=String(i+1).padStart(2,'0');a.append(dot,title);$('routes').append(a);
+});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#map')openTopic(location.hash.slice(1));});
+openTopic(location.hash.slice(1));
+</script>
+</body></html>

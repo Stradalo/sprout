@@ -22,7 +22,7 @@ export default async function Layout({
 
     return (
         <div className="flex min-h-screen">
-            <aside className="sidebar">
+            <aside className="sidebar max-md:hidden">
                 <span className="sidebar-brand"><img className="h-10 w-10" src="/logo.svg" alt=""/> Sprout</span>
                 <Links role={role}/>
                 <LogoutButton />
@@ -30,7 +30,7 @@ export default async function Layout({
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <Topbar email={user?.email ?? null} role={role} />
-                <main className="flex-1 p-8">{children}</main>
+                <main className="flex-1 px-4 py-5 sm:px-6 md:p-8">{children}</main>
             </div>
         </div>
     );

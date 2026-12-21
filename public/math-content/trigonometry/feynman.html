@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" data-study="trigonometry">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фейнман · Тригонометрия</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="course.css?v=4">
+  <script src="/math-content/sprout-progress.js"></script>
+<script defer src="katex.min.js"></script><script defer src="latex.js?v=1"></script><script defer src="curriculum.js?v=3"></script><script defer src="course.js?v=5"></script>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<script defer src="/math-content/sprout-links.js"></script>
+</head>
+<body>
+  <header><a href="index.html">Тригонометрия</a></header>
+  <main>
+    <section>
+      <h1>Рефлексия по Фейнману</h1>
+      <p>Объясни идею своими словами и заметь, что нужно повторить.</p>
+      <form id="feynman-form" class="card reflection-form">
+        <label>Тема <select id="reflection-goal"></select></label>
+        <label>Объясни идею простыми словами <textarea name="explain" required></textarea></label>
+        <p class="reflection-prompt"><strong>Вопрос для самопроверки</strong><span id="reflection-question"></span></p>
+        <label>Где ты пока сомневаешься? <textarea name="gap"></textarea></label>
+        <label>Придумай свой пример или аналогию <textarea name="example"></textarea></label>
+        <label>Самооценка <select name="level" required><option value="">Выбери уровень</option><option>Повторю урок</option><option>Решаю по образцу</option><option>Могу объяснить другу</option></select></label>
+        <button class="course-btn primary">Сохранить рефлексию</button><p id="reflection-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

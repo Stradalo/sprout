@@ -1,0 +1,219 @@
+/* Sprout's surface, typography, and control styles for the standalone lessons.
+   Each lesson keeps its own colors where they carry meaning in a diagram. */
+:root[data-study] {
+  color-scheme: light dark;
+  --sprout-bg: #fafaf9;
+  --sprout-surface: #fff;
+  --sprout-raised: #f5f5f4;
+  --sprout-ink: #1c1917;
+  --sprout-muted: #57534e;
+  --sprout-line: #d6d3d1;
+  --sprout-grid: #e7e5e4;
+  --sprout-accent: #166534;
+  --sprout-soft: #dcfce7;
+  --sprout-radius: .75rem;
+  --sprout-font: Arial, system-ui, sans-serif;
+  --sprout-mono: ui-monospace, Consolas, monospace;
+  --ink: var(--sprout-ink);
+  --ink2: var(--sprout-muted);
+  --muted: var(--sprout-muted);
+  --line: var(--sprout-line);
+  --border: var(--sprout-line);
+  --grid: var(--sprout-grid);
+  --surface: var(--sprout-surface);
+  --card: var(--sprout-surface);
+  --radius: var(--sprout-radius);
+  --sans: var(--sprout-font);
+  --mono: var(--sprout-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-study] {
+    --sprout-bg: #0c0f0d;
+    --sprout-surface: #161a17;
+    --sprout-raised: #1f2420;
+    --sprout-ink: #f2f2f0;
+    --sprout-muted: #a5ada6;
+    --sprout-line: #39443b;
+    --sprout-grid: #272d28;
+    --sprout-accent: #86efac;
+    --sprout-soft: #143420;
+  }
+}
+
+html[data-study] body {
+  margin: 0;
+  color: var(--sprout-ink);
+  background: var(--sprout-bg);
+  font-family: var(--sprout-font);
+  line-height: 1.55;
+  accent-color: var(--sprout-accent);
+}
+
+[data-study] :is(h1, h2, h3, header, .brand, .eyebrow) {
+  font-family: var(--sprout-font);
+}
+
+[data-study] h1 {
+  font-size: clamp(1.55rem, 4.2vw, 2.65rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+[data-study] h2 {
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+[data-study] :is(body > header, .masthead, .app > aside, .app > .side) {
+  background: var(--sprout-surface);
+  color: var(--sprout-ink);
+  border-color: var(--sprout-line);
+}
+
+[data-study] :is(header nav a, .app > aside a, .app > .side a, header .brand) {
+  color: var(--sprout-ink);
+}
+
+[data-study] :is(header nav a, .app > aside a, .app > .side a):hover {
+  color: var(--sprout-accent);
+}
+
+[data-study] :is(.card, .panel, .lesson-panel, .formula-card, dialog) {
+  background-color: var(--sprout-surface);
+  color: var(--sprout-ink);
+  border-color: var(--sprout-line);
+  border-radius: var(--sprout-radius);
+}
+
+[data-study] :is(button, select, input:not([type="range"], [type="checkbox"], [type="radio"]), textarea) {
+  font-family: inherit;
+  color: var(--sprout-ink);
+  background-color: var(--sprout-raised);
+  border-color: var(--sprout-line);
+  border-radius: var(--sprout-radius);
+}
+
+[data-study] :is(button, select):not(:disabled):hover {
+  border-color: var(--sprout-accent);
+}
+
+[data-study] :is(button.primary, a.primary, button[aria-pressed="true"], a[aria-current="page"], a[aria-current="true"]) {
+  color: var(--sprout-accent);
+  background: var(--sprout-soft);
+  border-color: var(--sprout-line);
+}
+
+[data-study] :focus-visible {
+  outline: 2px solid var(--sprout-accent);
+  outline-offset: 3px;
+}
+
+[data-study] :is(.eyebrow, .grade, .legend, .muted, .nav-group) { color: var(--sprout-muted); }
+
+:root[data-study="atlas-formul"] {
+  --bg: var(--sprout-bg);
+  --gold: var(--sprout-accent);
+  --accent: var(--sprout-accent);
+}
+
+[data-study="atlas-formul"] :is(.marker-label, .map-actions button) {
+  color: #edf4ee;
+  background-color: #17251e;
+}
+
+[data-study="atlas-formul"] :is(.lesson-visual, #search, .directory-region .directory-topic) {
+  background: var(--sprout-raised);
+  color: var(--sprout-ink);
+  border-color: var(--sprout-line);
+}
+
+:root[data-study="functions-atlas"] {
+  --paper: var(--sprout-surface);
+  --dark: var(--sprout-surface);
+  --teal: var(--sprout-accent);
+  --gold: var(--sprout-accent);
+}
+
+[data-study="functions-atlas"] :is(.map, .routes a, .formula) {
+  background: var(--sprout-raised);
+  color: var(--sprout-ink);
+  border-color: var(--sprout-line);
+}
+
+[data-study="functions-atlas"] .routes a[aria-current="true"],
+[data-study="functions-atlas"] .routes a[aria-current="true"] span {
+  color: var(--sprout-accent);
+  background: var(--sprout-soft);
+}
+
+:root[data-study="trigonometry"] {
+  --paper: var(--sprout-bg);
+  --accent: var(--sprout-accent);
+  --mint: var(--sprout-soft);
+}
+
+:root[data-study="race-limits"] {
+  --paper: var(--sprout-bg);
+  --asphalt: #183223;
+  --blue: var(--sprout-accent);
+}
+
+[data-study="race-limits"] :is(.tag, .how-to code) {
+  background: var(--sprout-raised);
+  color: var(--sprout-accent);
+}
+
+:root[data-study="calculus-10"] {
+  --bg: var(--sprout-bg);
+  --cyan: var(--sprout-accent);
+  --gold: var(--sprout-accent);
+}
+
+:root[data-study="stereometry-axioms"] {
+  --blue: var(--sprout-accent);
+  --paper: var(--sprout-bg);
+  --pale: var(--sprout-soft);
+}
+
+[data-study="stereometry-axioms"] :is(header nav.bar, #topics) { background: var(--sprout-surface); }
+
+:root[data-study="vectors-3d"] {
+  --blue: var(--sprout-accent);
+  --paper: var(--sprout-bg);
+}
+
+[data-study="vectors-3d"] :is(.readout, input[type="number"]) {
+  color: var(--sprout-ink);
+  background: var(--sprout-raised);
+  border-color: var(--sprout-accent);
+}
+
+[data-study="vectors-3d"] .stage button { color: #edf4ee; background: #253a2e; }
+[data-study="vectors-3d"] .stage button[aria-pressed="true"] { color: #13261a; background: #bcf3cc; }
+
+:root[data-study="perpendicular-iso"] {
+  --bg: var(--sprout-bg);
+  --paper: var(--sprout-surface);
+  --acc: var(--sprout-accent);
+  --acc-soft: var(--sprout-soft);
+}
+
+:root[data-study="kombinatorika"],
+:root[data-study="probability"] {
+  --paper: var(--sprout-bg);
+  --bl: var(--sprout-accent);
+  --blue: var(--sprout-accent);
+  --bl-t: var(--sprout-soft);
+  --light: var(--sprout-soft);
+  --bg2: var(--sprout-raised);
+  --yel: #bbf7d0;
+  --yellow: #bbf7d0;
+}
+
+[data-study] :is(.nav-group, .app > aside .brand, .app > .side .brand) { color: var(--sprout-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-study] { scroll-behavior: auto; }
+}

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru" data-study="stereometry-axioms">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аксиомы стереометрии · 10 класс</title>
+<script>window.MathJax={ options: {enableMenu: false},tex:{inlineMath:[['$','$']]},startup:{typeset:false}};</script>
+<script defer src="/math-content/shared/mathjax/es5/tex-chtml.js"></script>
+<style>
+:root{color-scheme:light;--ink:#17243d;--muted:#495b76;--line:#cbd8ea;--blue:#244bc3;--pale:#eaf1ff;--paper:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}main,header>div{max-width:1180px;margin:auto;padding:0 18px}header{background:#fff;border-bottom:1px solid var(--line)}header>div{padding-block:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:var(--blue)}h1{font-size:clamp(2rem,5vw,4rem);line-height:1.04;letter-spacing:-.05em;margin:12px 0}h2{font-size:1.45rem;line-height:1.2;margin:0 0 14px}.intro{padding:26px 0 15px}.intro p{max-width:67ch;color:var(--muted)}.tag{font-size:.83rem;font-weight:800;color:var(--blue);letter-spacing:.08em}.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.info,.bar{padding:15px}.bar,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs{margin-bottom:12px}canvas{width:100%;height:clamp(280px,49vw,425px);display:block;cursor:grab;touch-action:pan-y;background-color:#f8faff;background-image:linear-gradient(#e0e8f7 1px,transparent 1px),linear-gradient(90deg,#e0e8f7 1px,transparent 1px);background-size:22px 22px}canvas:active{cursor:grabbing}button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-height:44px;cursor:pointer}button:hover{border-color:var(--blue)}button[aria-pressed=true],.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #a96004;outline-offset:2px}.note{background:var(--pale);padding:12px;border-radius:9px}.muted,footer{color:var(--muted)}.answers{display:grid;gap:8px}.answers button{text-align:left}.answers .good{border-color:#15733f;background:#e4f7eb}.answers .wrong{border-color:#a3292a;background:#fff0f0}.step{margin:8px 0;min-height:72px}footer{padding:24px 0}math{font-size:1.13em}[hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}.intro{padding-top:18px}}
+
+:root{--ink:#24211c;--muted:#635a4a;--paper:#f3eee4;--line:#ddd4c3;--blue:#a9431c;--pale:#f8e3d6}
+body{font-family:Manrope,system-ui,sans-serif;background-image:linear-gradient(#e6ddcc 1px,transparent 1px),linear-gradient(90deg,#e6ddcc 1px,transparent 1px);background-size:28px 28px}
+header{position:sticky;top:0;z-index:2;background:#fbf8f2}header strong,h1,h2,.tag{font-family:"JetBrains Mono",ui-monospace,monospace}
+h1{font-size:clamp(1.75rem,4.5vw,3.1rem)}.card,button{background:#fffdf8}.card{box-shadow:0 4px 14px #48331b13}
+canvas{background-color:#fbf8f2;background-image:repeating-linear-gradient(30deg,transparent 0 25px,#e7dece 25px 26px),repeating-linear-gradient(150deg,transparent 0 25px,#e7dece 25px 26px),repeating-linear-gradient(90deg,transparent 0 25px,#e7dece 25px 26px)}
+.islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin-bottom:18px}
+.island{display:grid;justify-items:center;align-content:start;min-height:145px;text-align:center;padding:12px 8px}
+.island svg{width:100px;height:65px;overflow:visible}.island:hover svg{transform:translateY(-3px)}.island span{font-weight:800}
+#topics{border-radius:12px;padding:8px;background:#fbf8f2}.tabs button{font-size:.86rem}
+@media(max-width:760px){header{position:static}header nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fbf8f2;justify-content:center;border-top:1px solid var(--line);padding:5px!important}main{padding-bottom:60px}.islands{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<script defer src="/math-content/sprout-links.js"></script>
+<header><div><strong>СТЕРЕОМЕТРИЯ · 10 КЛАСС</strong><nav class="bar" aria-label="Разделы" style="padding:0"><button id="map" aria-pressed="true">Карта</button><button id="learn" aria-pressed="false">Теория и 3D</button><button id="practice" aria-pressed="false">Задачи</button></nav></div></header>
+<main>
+<section class="intro"><span class="tag">§ 2.1–2.2</span><h1>Аксиомы стереометрии</h1><p>Построй плоскость по точкам, найди линию пересечения и разберись, почему через пересекающиеся прямые проходит ровно одна плоскость.</p></section>
+<section id="mapView"><h2>Карта тем</h2><div class="islands" id="islands"></div></section><nav class="tabs" id="topics" aria-label="Темы"></nav>
+<section class="grid" id="workbench">
+<div class="card"><div class="bar"><strong id="sceneTitle">Модель</strong><span class="muted">Поверни мышью, пальцем или клавишами ← →</span></div><canvas id="scene" tabindex="0" role="img" aria-label="Геометрическая модель"></canvas><div class="bar"><button id="left" aria-label="Повернуть влево">↶</button><button id="right" aria-label="Повернуть вправо">↷</button><button id="reset">Сбросить вид</button><button id="tilt">Наклонить лист</button></div></div>
+<div class="card info" aria-labelledby="title"><p class="tag" id="tag"></p><h2 id="title"></h2><div id="statement"></div>
+<div id="lesson"><p id="step" class="note step" aria-live="polite"></p><div class="bar" style="padding:0"><button id="prev">← Назад</button><button id="next" class="primary">Дальше →</button><button id="related">Задачи по теме</button></div></div>
+<div id="quiz" hidden><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p><details id="hint"><summary>Обоснование</summary><p id="solution"></p></details><p><button id="nextTask" class="primary">Следующая задача →</button> <button id="backTheory">К теории</button></p></div></div>
+</section>
+<footer>По учебнику G10 «Математика», часть 1, §§ 2.1–2.2, с. 50–53. Упражнения адаптированы. Свойства и дополнительные следствия собраны по материалу этих параграфов и начала раздела о параллельности.</footer></main>
+<script>
+'use strict';
+const P=(x,y,z=0)=>[x,y,z];
+const A=P(-1.5,-.7), B=P(1.3,-.7), C=P(.45,1.15), K=P(0,0);
+const horizontal=[P(-2,-1.5),P(2,-1.5),P(2,1.5),P(-2,1.5)];
+const sheet=(points=horizontal,name='α',color=0)=>({points,name,color});
+const segment=(a,b,name='',color=0,dash=false)=>({a,b,name,color,dash});
+const mark=(p,name)=>({p,name});
+const scene=(planes=[], lines=[], points=[])=>({planes,lines,points});
+const axis=[P(-2.45,0),P(2.45,0)];
+const across=[P(-.95,-1.6),P(.95,1.6)];
+const M=P(-1.25,0), N=P(1.25,0), Q=P(.7,1.18);
+const line=segment(...axis,'a');
+const second=segment(...across,'b',1);
+const diagonal=[segment(P(-1.5,-1),P(1.5,1),'AC'),segment(P(-1.5,1),P(1.5,-1),'BD',1)];
+const rectangle=[P(-1.5,-1),P(-1.5,1),P(1.5,1),P(1.5,-1)];
+const edges=(vertices)=>vertices.map((v,i)=>segment(v,vertices[(i+1)%vertices.length],'',2));
+function hinged(degrees,x=0) {
+  const t=degrees*Math.PI/180;
+  const p=(a,b)=>P(x+a,b*Math.cos(t),b*Math.sin(t));
+  return sheet([p(-2,-1.5),p(2,-1.5),p(2,1.5),p(-2,1.5)],'β',1);
+}
+const lessons=[
+ {id:'c1',label:'С₁',title:'Плоскость через три точки',rule:'Через три точки, которые не лежат на одной прямой, проходит ровно одна плоскость.',
+ steps:['Отметь A, B и C. Точка C находится вне прямой AB.','Проведи плоскость α через все три точки. Эти точки однозначно задают её.','Попробуй наклонить вторую плоскость вокруг AB. Она сохраняет A и B, но теряет C.'],
+ graph:(s,t)=>scene(s===0?[]:s===1?[sheet()]:[sheet(),{...hinged(t),points:hinged(t).points.map(([x,y,z])=>P(x,y-.7,z))}], [segment(P(-2.2,-.7),P(2.2,-.7),'AB')], [mark(A,'A'),mark(B,'B'),mark(C,'C')])},
+ {id:'c2',label:'С₂',title:'Пересечение двух плоскостей',rule:'Если две различные плоскости имеют общую точку, они пересекаются по прямой, проходящей через эту точку.',
+ steps:['Точка K лежит на обеих плоскостях, α и β.','Общие точки образуют прямую c. Она проходит через K.','Меняй наклон β. Пока плоскости различны, линия их пересечения остаётся на месте.'],
+ graph:(s,t)=>scene([sheet(),hinged(t)],s?[segment(...axis,'c')]:[],[mark(K,'K')])},
+ {id:'c3',label:'С₃',title:'Прямая в плоскости',rule:'Если две различные точки прямой принадлежат плоскости, то вся прямая принадлежит этой плоскости.',
+ steps:['Точки M и N лежат в плоскости α.','Через M и N проводим прямую a. Вся прямая лежит в α и продолжается за краями изображённого листа.'],
+ graph:s=>scene([sheet()],s?[line]:[],[mark(M,'M'),mark(N,'N')])},
+ {id:'t1',label:'Теорема 1',title:'Плоскость через прямую и точку',rule:'Через прямую и точку вне этой прямой проходит ровно одна плоскость.',
+ steps:['Даны прямая a и точка Q вне неё.','Выбери на a две точки, M и N. Вместе с Q они задают единственную плоскость по С₁.','По С₃ прямая a целиком входит в эту плоскость. Любая плоскость через a и Q должна содержать M, N и Q.'],
+ graph:s=>scene(s===2?[sheet()]:[],[line],[mark(Q,'Q'),...(s?[mark(M,'M'),mark(N,'N')]:[])])},
+ {id:'t2',label:'Теорема 2',title:'Плоскость через пересекающиеся прямые',rule:'Через две различные пересекающиеся прямые проходит ровно одна плоскость.',
+ steps:['Прямые a и b пересекаются в точке K.','Возьми точку E на b, отличную от K. По теореме 1 прямая a и точка E задают единственную плоскость.','K и E лежат в этой плоскости, поэтому по С₃ в ней лежит вся b. Значит, плоскость содержит обе прямые.'],
+ graph:s=>scene(s===2?[sheet()]:[],[line,second],[mark(K,'K'),...(s?[mark(P(.65,1.6*.65/.95),'E')]:[])])}
+];
+
+const more=[
+ ['point','Точка и плоскость','Точка может лежать в плоскости или вне неё. Многоугольник на рисунке показывает лишь часть бесконечной плоскости.',
+ ['Точка $A$ отмечена внутри видимого участка листа. Точка $D$ тоже в плоскости, хотя находится за границей листа.','Поднимем точку $B$ над плоскостью. При повороте модели сравни её с $A$ и $D$.'],
+ i=>scene([sheet()],[],[mark(A,'A'),mark(P(2.5,.5),'D'),...(i?[mark(P(.4,.3,1.15),'B')]:[])])],
+ ['unique-line','Прямая через две точки','Через две различные точки проходит ровно одна прямая. Это положение планиметрии применимо и в пространстве.',
+ ['Отметь две различные точки $M$ и $N$.','Прямая $MN$ проходит через обе точки. Часть между точками — отрезок $MN$.'],
+ i=>scene([],i?[line,segment(M,N,'',1)]:[],[mark(M,'M'),mark(N,'N')])],
+ ['line-plane','Прямая и плоскость','У прямой и плоскости либо нет общих точек, либо ровно одна, либо вся прямая принадлежит плоскости.',
+ ['$a$ лежит в $\\alpha$. Двух её точек в плоскости достаточно по С₃.','$b$ имеет с $\\alpha$ ровно одну общую точку $K$.','$c$ параллельна плоскости: точек пересечения нет.'],
+ i=>scene([sheet()],[i===0?line:i===1?segment(P(-1.8,0,-1.1),P(1.8,0,1.1),'b',1):segment(P(-2,0,1),P(2,0,1),'c',1)],i===2?[]:[mark(K,'K')])],
+ ['hinge','Пучок плоскостей через прямую','Через одну прямую можно провести бесконечно много плоскостей. Плоскость становится единственной после задания точки вне этой прямой.',
+ ['Плоскости $\\alpha$ и $\\beta$ проходят через одну прямую $a$.','Меняй наклон $\\beta$: прямая $a$ остаётся общей, но плоскости меняются.'],
+ (i,t)=>scene([sheet(),hinged(t)],[line],[mark(M,'M'),mark(N,'N')])],
+ ['parallel','Две параллельные прямые','Две различные параллельные прямые задают единственную плоскость. В определении параллельности уже требуется, чтобы прямые лежали в одной плоскости.',
+ ['Даны две параллельные прямые. Выбери точку $Q$ на второй прямой.','Первая прямая и $Q$ задают единственную плоскость по теореме 1. Любая плоскость, содержащая обе прямые, должна совпасть с ней.'],
+ i=>scene(i?[sheet()]:[],[line,segment(P(-2.3,1),P(2.3,1),'b',1)],[mark(P(.6,1),'Q')])],
+ ['skew','Скрещивающиеся прямые','Две прямые скрещиваются, если общей плоскости у них нет. Они не пересекаются и не параллельны.',
+ ['Ребро $AB$ идёт вдоль основания куба. Ребро $DD_1$ поднимается вверх из другой вершины.','Поверни куб и проверь: у рёбер нет общей точки, направления различны. В одной плоскости такие непараллельные прямые пересеклись бы.'],
+ i=>cubeScene(i,false)],
+ ['faces','Линия пересечения граней','У смежных граней куба общим является ребро. Плоскости этих граней пересекаются по всей прямой, содержащей ребро.',
+ ['У граней $ABCD$ и $ADD_1A_1$ есть общие точки $A$ и $D$.','По С₂ общие точки плоскостей образуют прямую. По единственности прямой через две точки это $AD$.'],
+ i=>cubeScene(i,true)]
+];
+function cubeScene(step,faces){
+ const base=[P(-1,-1),P(-1,1),P(1,1),P(1,-1)], top=base.map(([x,y])=>P(x,y,2));
+ const wires=[...edges(base),...edges(top),...base.map((p,i)=>segment(p,top[i],'',2))];
+ const planes=faces?[sheet(base,'α'),sheet([base[0],base[3],top[3],top[0]],'β',1)]:[];
+ if(!faces) wires.push(segment(base[0],base[1],'AB'),segment(base[3],top[3],'DD₁',1));
+ if(faces&&step) wires.push(segment(P(-1.7,-1),P(1.7,-1),'AD',1));
+ return scene(planes,wires,[mark(base[0],'A'),mark(base[1],'B'),mark(base[3],'D')]);
+}
+for(const [id,title,rule,steps,graph] of more)lessons.push({id,label:title,title,rule,steps,graph});
+const formulas=[
+ String.raw`A,B,C\in\alpha,\quad C\notin AB`,
+ String.raw`K\in\alpha\cap\beta,\quad \alpha\ne\beta\;\Rightarrow\;\alpha\cap\beta=c,\ K\in c`,
+ String.raw`M,N\in\alpha,\quad M\ne N\;\Rightarrow\;MN\subset\alpha`,
+ String.raw`Q\notin a,\quad a\subset\alpha,\quad Q\in\alpha`,
+ String.raw`a\cap b=\{K\},\quad a,b\subset\alpha`,
+ String.raw`A\in\alpha,\quad B\notin\alpha`,
+ String.raw`M\ne N\;\Rightarrow\;\exists!\,a:\ M,N\in a`,
+ String.raw`a\cap\alpha=a,\quad b\cap\alpha=\{K\},\quad c\cap\alpha=\varnothing`,
+ String.raw`a\subset\alpha\cap\beta`,
+ String.raw`a\parallel b\;\Rightarrow\;\exists!\,\alpha:\ a,b\subset\alpha`,
+ String.raw`AB\cap DD_1=\varnothing,\quad AB\nparallel DD_1`,
+ String.raw`(ABCD)\cap(ADD_1A_1)=AD`
+];
+const tasks=[
+ ['c2','2.1','Сложили лист так, чтобы две его части образовали разные плоскости. Что изображает сгиб?',['Общую точку','Линию пересечения','Третью плоскость'],1,'Каждая точка сгиба лежит на обеих частях листа. По С₂ общие точки образуют прямую.',()=>lessons[1].graph(1,65)],
+ ['c1','2.2','Мастер натянул нити между диагонально противоположными ножками стола. Нити пересеклись. Что верно об опорах?',['Все четыре лежат в одной плоскости','Ровно три лежат в одной плоскости','Из рисунка это не следует'],0,'Пересекающиеся нити задают плоскость по теореме 2. Все четыре конца лежат на этих нитях.',()=>scene([],diagonal,rectangle.map((p,i)=>mark(p,'ABCD'[i])))],
+ ['c3','2.3–2.4','Прямая k пересекает две стороны параллелограмма в разных точках. Где лежит k?',['В плоскости параллелограмма','Вне плоскости параллелограмма','Только между точками пересечения'],0,'Обе точки пересечения принадлежат плоскости. По С₃ в ней лежит вся k.',()=>scene([sheet()],[...edges(rectangle),segment(P(-2.2,-.82),P(2.2,.82),'k')])],
+ ['c3','2.5','Точки A и B — концы диаметра окружности — лежат в α. Обязательно ли вся окружность лежит в α?',['Да','Нет'],1,'Через AB можно провести плоскость, отличную от α. Окружность в такой плоскости может иметь с α только две общие точки.',()=>{const circle=Array.from({length:36},(_,i)=>P(1.4*Math.cos(i*Math.PI/18),.38*Math.sin(i*Math.PI/18),1.35*Math.sin(i*Math.PI/18)));return scene([sheet()],edges(circle),[mark(P(-1.4,0),'A'),mark(P(1.4,0),'B')]);}],
+ ['t2','2.6','Как завершить доказательство после построения плоскости через a и точку E ∈ b?',['Применить С₂ к a и b','Применить С₃ к прямой b по K и E','Применить С₁ к двум точкам'],1,'K лежит на a и b, а E лежит на b и в построенной плоскости. По С₃ вся b принадлежит плоскости.',()=>lessons[4].graph(1,60)],
+ ['c3','2.7','Обе диагонали прямоугольника лежат в α. Сколько его вершин в α?',['Две','Три','Четыре'],2,'Каждая вершина — конец одной из диагоналей, а обе диагонали целиком лежат в α.',()=>scene([sheet()],diagonal,rectangle.map((p,i)=>mark(p,'ABCD'[i])))],
+ ['t1','2.10','Как задать плоскость окружности по её центру O и хорде EF, которая не является диаметром?',['Прямой EF и точкой O вне неё','Только прямой EF','Только точкой O'],0,'Центр не лежит на прямой EF, поскольку хорда не является диаметром. Применяем теорему 1.',()=>{let ring=Array.from({length:32},(_,i)=>P(1.45*Math.cos(i*Math.PI/16),1.45*Math.sin(i*Math.PI/16)));return scene([], [...edges(ring),segment(P(-1.25,.735),P(1.25,.735),'EF')],[mark(K,'O')]);}],
+ ['t2','2.12','Прямая c пересекает прямые a и b в разных точках, отличных от их общей точки K. Где находится c?',['В плоскости a и b','В другой плоскости при любых условиях','Пересекает плоскость только в K'],0,'Обе точки пересечения принадлежат плоскости a и b. По С₃ она содержит c целиком.',()=>scene([sheet()],[line,second,segment(P(-1.8,-.23),P(1.3,1.56),'c',2)],[mark(K,'K')])],
+ ['t1','2.13','Сторона AB и центр O параллелограмма лежат в α. Что можно сказать об остальных вершинах?',['Обе лежат в α','Только C лежит в α','Они обязательно вне α'],0,'AB и O задают единственную плоскость. Исходный параллелограмм тоже лежит в этой плоскости, поскольку содержит AB и O.',()=>scene([], [...edges(rectangle),...diagonal],[mark(K,'O'),...rectangle.map((p,i)=>mark(p,'ABCD'[i]))])],
+ ['c2','2.14','Плоскости α и β различны и имеют общие точки M и N. Как записать их пересечение?',['α ∩ β = {M, N}','α ∩ β = MN, где MN — прямая','α ∩ β = ∅'],1,'По С₂ пересечение есть прямая. Через M и N проходит единственная прямая MN.',()=>scene([sheet(),hinged(65)],[segment(...axis,'MN')],[mark(M,'M'),mark(N,'N')])]
+];
+
+for(const [id,question,options,answer,reason] of [
+ ['point','Точка D расположена на продолжении изображённого листа. Принадлежит ли она плоскости?',['Да','Нет'],0,'Плоскость бесконечна. Край её изображения не является границей плоскости.'],
+ ['unique-line','Сколько прямых проходят через данные две различные точки?',['Одна','Две','Бесконечно много'],0,'Две различные точки однозначно задают прямую.'],
+ ['line-plane','Прямая имеет с плоскостью две различные общие точки. Сколько общих точек у них?',['Ровно две','Бесконечно много','Ни одной'],1,'По С₃ вся прямая принадлежит плоскости.'],
+ ['hinge','Сколько плоскостей проходит через одну заданную прямую?',['Одна','Две','Бесконечно много'],2,'Любой ненулевой поворот плоскости вокруг этой прямой даёт другое положение, если угол взят между 0° и 180°.'],
+ ['parallel','Сколько плоскостей содержат обе данные параллельные прямые?',['Одна','Две','Бесконечно много'],0,'Одна прямая и точка второй прямой вне первой задают единственную плоскость.'],
+ ['skew','Как расположены AB и DD₁ в показанном кубе?',['Пересекаются','Параллельны','Скрещиваются'],2,'У прямых разные направления и нет общей точки. Если бы они были в одной плоскости, они бы пересеклись.'],
+ ['faces','По какой прямой пересекаются плоскости этих двух граней?',['AB','AD','BD'],1,'Обе плоскости содержат A и D. По С₂ пересечение — прямая AD.']
+]) tasks.push([id,'по теме',question,options,answer,reason,()=>lessons.find(l=>l.id===id).graph(1,62)]);
+const $=id=>document.getElementById(id);
+const canvas=$('scene'), ctx=canvas.getContext('2d');
+const initialYaw=-.49;
+let mapping=true;
+let yaw=initialYaw, pitch=.48, tilt=62, step=0, topic=0, task=0, practice=false, filtered=tasks;
+const ink=['#694cb2','#a7471d','#696053'];
+function draw() {
+ const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
+ if (!w||!h) return;
+ canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ const graph=practice?filtered[task][6]():lessons[topic].graph(step,tilt);
+ const zoom=Math.min(w/6.6,h/4.75);
+ const project=([x,y,z])=>{
+   const a=x*Math.cos(yaw)-y*Math.sin(yaw), b=x*Math.sin(yaw)+y*Math.cos(yaw);
+   return [w/2+a*zoom,h/2+(b*Math.sin(pitch)-z*Math.cos(pitch))*zoom];
+ };
+ function label(value,p,color,dx=6,dy=-8){
+   if(!value)return;
+   ctx.font='bold 17px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.fillStyle=color;
+   ctx.strokeText(value,p[0]+dx,p[1]+dy);ctx.fillText(value,p[0]+dx,p[1]+dy);
+ }
+ for (const {points,name,color} of graph.planes) {
+   const polygon=points.map(project);
+   ctx.beginPath();polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+   ctx.fillStyle=color?'#f8bf8a8a':'#b7a7ec94';ctx.fill();
+   ctx.lineWidth=1.5;ctx.strokeStyle=ink[color];ctx.stroke();label(name,polygon[3],ink[color],13,19);
+ }
+ for(const {a,b,name,color,dash} of graph.lines){
+   const p=project(a), q=project(b);
+   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineWidth=color===2?2:3;ctx.strokeStyle=ink[color];
+   ctx.setLineDash(dash?[5,4]:[]);ctx.stroke();ctx.setLineDash([]);label(name,q,ink[color]);
+ }
+ for(const {p,name} of graph.points){
+   const xy=project(p);ctx.beginPath();ctx.arc(...xy,4.5,0,2*Math.PI);ctx.fillStyle='#17243d';ctx.fill();label(name,xy,'#17243d');
+ }
+}
+
+function notation(text) {
+ const operators={'∈':String.raw`\in`,'∩':String.raw`\cap`,'α':String.raw`\alpha`,'β':String.raw`\beta`,'∅':String.raw`\varnothing`};
+ const expression=/α ∩ β = \{M, N\}|α ∩ β = MN|α ∩ β = ∅|E ∈ b|\b[A-Z]{1,4}₁?|\b[a-c]\b|[αβ]/g;
+ return text.split('$').map((part,i)=>i%2?part:part.replace(expression,value=>
+   '$'+value.replace(/[∈∩αβ∅]/g,c=>operators[c]+' ').replace(/[{}]/g,c=>String.fromCharCode(92)+c).replaceAll('₁','_1')+'$')).join('$');
+}
+let mathChain=Promise.resolve();
+function typeset() {
+  if(!window.MathJax?.startup?.promise)return;
+  mathChain=mathChain.catch(()=>{}).then(()=>MathJax.startup.promise)
+    .then(()=>MathJax.typesetPromise([$('workbench')]));
+}
+window.addEventListener('load',typeset);
+function paint() {
+ $('mapView').hidden=!mapping;
+ $('workbench').hidden=mapping;
+ $('topics').hidden=mapping;
+ $('map').setAttribute('aria-pressed',mapping);
+ if(mapping){
+   $('learn').setAttribute('aria-pressed',false);$('practice').setAttribute('aria-pressed',false);
+   $('islands').replaceChildren(...lessons.map((lesson,i)=>{
+     const button=document.createElement('button');button.className='island';
+     const color=['#d9d0f6','#cdebd8','#f8dcc4'][i%3];
+     button.innerHTML='<svg viewBox="0 0 100 65" aria-hidden="true"><path d="M9 30 50 53 91 30v9L50 62 9 39Z" fill="#b7a6da" stroke="#584768"/><path d="m9 30 41-24 41 24-41 23Z" fill="'+color+'" stroke="#584768"/><text x="50" y="36" text-anchor="middle" font-size="17" font-weight="700">'+(i+1)+'</text></svg>';
+     const label=document.createElement('span');label.textContent=lesson.title;button.append(label);
+     button.onclick=()=>{mapping=false;practice=false;topic=i;step=0;paint();};return button;
+   }));
+   return;
+ }
+ if(window.MathJax?.typesetClear) MathJax.typesetClear([$('workbench')]);
+
+ const l=lessons[topic];
+ $('learn').setAttribute('aria-pressed',!practice);$('practice').setAttribute('aria-pressed',practice);
+ $('lesson').hidden=practice;$('quiz').hidden=!practice;
+ $('topics').replaceChildren(...(practice?[['all','Все задачи'],...lessons.map(x=>[x.id,x.label])]:lessons.map(x=>[x.id,x.label])).map(([id,label])=>{
+   const b=document.createElement('button');b.textContent=label;
+   b.setAttribute('aria-pressed',practice?(id==='all'?filtered===tasks:filtered!==tasks&&id===filtered[0][0]):id===l.id);
+   b.onclick=()=>{if(practice)openTasks(id);else{topic=lessons.findIndex(x=>x.id===id);step=0;paint();}};return b;
+ }));
+ $('tilt').hidden=practice||!(l.id==='c2'||l.id==='hinge'||(l.id==='c1'&&step===2));
+ if (practice) {
+   const [id,ref,question,choices,answer,solution]=filtered[task];
+   $('tag').textContent='Задача '+(task+1)+' из '+filtered.length+(ref==='по теме'?' · Дополнительная практика':' · по мотивам № '+ref);
+   $('title').textContent=notation(question);$('statement').textContent='';$('sceneTitle').textContent='Эскиз к задаче';canvas.setAttribute('aria-label',question+' Эскиз.');
+   $('solution').textContent=notation(solution);$('feedback').textContent='';$('hint').open=false;
+   $('answers').replaceChildren(...choices.map((choice,i)=>{
+     const b=document.createElement('button');b.textContent=notation(choice);
+     b.onclick=()=>{
+       for(const option of $('answers').children)option.className='';
+       b.className=i===answer?'good':'wrong';
+       $('feedback').textContent=i===answer?'Верно. '+notation(solution):'Попробуй ещё раз или открой обоснование.';typeset();
+     };return b;
+   }));
+ } else {
+   $('tag').textContent=l.label;$('title').textContent=l.title;$('statement').textContent=notation(l.rule); $('statement').insertAdjacentHTML('beforeend','<p>$'+formulas[topic]+'$</p>');
+   $('sceneTitle').textContent=l.title;$('step').textContent=(step+1)+' / '+l.steps.length+' · '+notation(l.steps[step]);
+   canvas.setAttribute('aria-label',l.steps[step]);
+   $('prev').disabled=step===0;$('next').disabled=step===l.steps.length-1;
+ }
+ draw();typeset();
+}
+function openTasks(id='all') {
+ mapping=false;practice=true;task=0;filtered=id==='all'?tasks:tasks.filter(q=>q[0]===id);paint();
+}
+$('map').onclick=()=>{mapping=true;paint();};
+$('learn').onclick=()=>{mapping=false;practice=false;paint();};
+$('practice').onclick=()=>openTasks();
+$('related').onclick=()=>openTasks(lessons[topic].id);
+$('backTheory').onclick=()=>{topic=lessons.findIndex(l=>l.id===filtered[task][0]);step=0;practice=false;paint();};
+$('nextTask').onclick=()=>{task=(task+1)%filtered.length;paint();};
+$('prev').onclick=()=>{step--;paint();};
+$('next').onclick=()=>{step++;paint();};
+$('left').onclick=()=>{yaw-=.23;draw();};
+$('right').onclick=()=>{yaw+=.23;draw();};
+$('tilt').onclick=()=>{tilt=tilt===62?32:62;draw();};
+$('reset').onclick=()=>{yaw=initialYaw;pitch=.48;tilt=62;draw();};
+canvas.onkeydown=e=>{
+ const changes={ArrowLeft:[-.18,0],ArrowRight:[.18,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];
+ if (!changes)return;
+ e.preventDefault();yaw+=changes[0];pitch=Math.max(.18,Math.min(1.3,pitch+changes[1]));draw();
+};
+let drag;
+canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);}};
+canvas.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return;
+ yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.18,Math.min(1.3,pitch+(e.clientY-drag[1])*.009));
+ drag=[e.clientX,e.clientY];draw();
+};
+canvas.onlostpointercapture=()=>{drag=null;};
+new ResizeObserver(draw).observe(canvas);
+paint();
+</script>
+</html>

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Imported standalone teaching sites are not Next.js application code.
+    "public/math-content/*/**",
   ]),
 ]);
 

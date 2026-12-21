@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" data-study="vectors-3d">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаборатория · Vector Quest</title>
+<link rel="stylesheet" href="./style.css?v=3">
+<script defer src="./tasks.js?v=3"></script>
+<script defer src="./diagrams.js?v=3"></script>
+<script defer src="./app.js?v=3"></script>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<script defer src="/math-content/sprout-links.js"></script>
+</head>
+<body><header><a class="brand" href="./index.html">◇ VECTOR QUEST</a><nav aria-label="Разделы"><a href="./index.html" aria-current="page">Лаборатория</a><a href="./theory.html">Теория</a><a href="./practice.html">Задачи</a></nav></header><main><section class="intro"><p class="eyebrow">10.4А · ПОЛИГОН</p><h1>Векторы в пространстве<span>.</span></h1><p>Поверни систему координат, измени положение точек и проследи, как меняются направление и длина вектора.</p></section>
+<section class="lesson-panel" id="lesson">
+<label for="lessonSelect">Тема лаборатории</label> <select id="lessonSelect"><option value="">Свободное построение</option></select>
+<p id="lessonText" aria-live="polite"></p><a id="lessonPractice" hidden>Задачи по теме →</a>
+<figure class="diagram" id="lessonDiagram" hidden><div id="lessonVariants" class="views" aria-label="Примеры"></div>
+<canvas id="lessonCanvas" role="img" aria-label="Эскиз учебного примера"></canvas><figcaption id="lessonCaption"></figcaption></figure>
+</section><section id="lab" aria-label="Лаборатория векторов" class="lab">
+<div class="stage">
+<div class="stage-head"><h2>Система координат</h2><div class="views" aria-label="Вид"><button data-view="3D" aria-pressed="true">3D</button><button data-view="XY" aria-pressed="false">xy</button><button data-view="XZ" aria-pressed="false">xz</button><button data-view="YZ" aria-pressed="false">yz</button></div></div>
+<canvas id="scene" tabindex="0" aria-label="График векторов. Стрелки клавиатуры поворачивают вид. Координаты доступны в панели рядом."></canvas>
+<div class="stage-foot"><span id="viewHint">Перетащи график, чтобы повернуть его</span><div><button id="minus" aria-label="Уменьшить масштаб">−</button><button id="plus" aria-label="Увеличить масштаб">+</button><button id="reset" aria-label="Сбросить камеру">↺</button></div></div>
+</div>
+<aside class="panel">
+<h2>Настройки</h2>
+<div class="modes"><button data-mode="points" aria-pressed="true">Точки A и B</button><button data-mode="vectors" aria-pressed="false">Два вектора</button><button data-mode="basis" aria-pressed="false">Базис i, j, k</button></div>
+<div id="inputs"></div>
+<div class="toggles"><label><input type="checkbox" id="grid" checked> Сетка</label><label><input type="checkbox" id="guides" checked> Построение</label></div>
+<div id="readout" class="readout" aria-live="polite"></div>
+<div id="presets" class="presets"></div>
+</aside>
+</section>
+</main></body></html>

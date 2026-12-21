@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" data-study="atlas-formul">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111516">
+<meta name="description" content="Интерактивная карта формул по математике для 9–10 классов.">
+<title>Атлас формул</title>
+<link rel="stylesheet" href="style.css?v=school">
+<script src="topics.js?v=school" defer></script>
+<script src="math.js?v=school" defer></script>
+<script src="diagrams.js?v=school" defer></script>
+<script src="atlas.js?v=lessons" defer></script>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<script defer src="/math-content/sprout-links.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="#/" aria-label="Атлас формул, общая карта"><span class="brand-mark" aria-hidden="true">✥</span> Атлас формул</a>
+  <span class="grade">МАТЕМАТИКА · 9–10 КЛАССЫ</span>
+  <button id="open-index">☷ <span>Указатель</span></button>
+</header>
+<main>
+  <nav class="breadcrumbs" id="breadcrumbs" aria-label="Путь по атласу"></nav>
+  <div class="layout">
+    <section class="map-frame" aria-label="Интерактивная карта">
+      <canvas id="map" aria-hidden="true"></canvas>
+      <div id="markers"></div>
+      <div class="chart-label"><span></span><strong id="chart-label">ОБЩАЯ КАРТА</strong></div>
+      <div class="compass" aria-hidden="true"><small>С</small><span>✧</span></div>
+      <div class="map-actions">
+        <button id="zoom-in" aria-label="Приблизить">+</button>
+        <button id="zoom-out" aria-label="Отдалить">−</button>
+        <button id="reset" aria-label="Вернуть общий вид" title="Вернуть общий вид">⌖</button>
+      </div>
+      <div class="scale" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+    <aside id="panel" class="panel" aria-label="Сводка"></aside>
+  </div>
+  <footer><span>ШКОЛЬНЫЙ МАТЕМАТИЧЕСКИЙ ФОРМУЛЯР</span><span>ОБЩАЯ КАРТА <i>·</i> РАЗДЕЛ <i>·</i> ТЕМА</span></footer>
+</main>
+<dialog id="lesson" aria-labelledby="lesson-title"><div id="lesson-content"></div></dialog>
+<dialog id="directory" aria-labelledby="directory-title">
+  <div class="dialog-heading"><h2 id="directory-title">Указатель</h2><form method="dialog"><button aria-label="Закрыть">×</button></form></div>
+  <label class="search-label" for="search">Поиск по разделам и темам</label>
+  <input id="search" type="search" placeholder="Например, теорема косинусов" autofocus>
+  <div id="directory-list"></div>
+</dialog>
+</body>
+</html>

@@ -182,7 +182,7 @@ body {
   }
 
   .topbar {
-    @apply flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface px-8;
+    @apply relative flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-4 md:px-8;
   }
 
   .topbar-title {
