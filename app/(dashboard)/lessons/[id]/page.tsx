@@ -12,6 +12,7 @@ export default async function Lesson({ params }: { params: Promise<{ id: string 
         .from('lessons')
         .select('*')
         .eq('id', id)
+        .eq('published', true)
         .single();
 
     if (lesson === null || error) {

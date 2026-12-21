@@ -14,7 +14,7 @@ async function LessonModules() {
     const supabase = await createServerClient();
     const [{ data: modules, error: modulesError }, { data: lessons, error: lessonsError }] = await Promise.all([
         supabase.from("modules").select("id, title").order("sort_order"),
-        supabase.from("lessons").select("id, module_id, title, description, youtube_id").order("created_at"),
+        supabase.from("lessons").select("id, module_id, title, description, youtube_id").eq("published", true).order("created_at"),
     ]);
     if (modulesError || lessonsError) {
         console.error("Modules or lesson error:", modulesError?.message ?? lessonsError?.message);
