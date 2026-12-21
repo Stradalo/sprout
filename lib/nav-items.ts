@@ -9,6 +9,8 @@ export type NavItem = {
 export const navItems: NavItem[] = [
     { href: "/", label: "Панель Управления", role: "all" },
     { href: "/lessons", label: "Уроки", role: "all" },
+    { href: "/atlas", label: "Атлас", role: "all" },
+    { href: "/materials", label: "Материалы", role: "all" },
     { href: "/tests", label: "Тесты", role: "all" },
     { href: "/my-results", label: "Мои Оценки", role: "all" },
     { href: "/manage-modules", label: "Управление Модулями", role: "teacher" },

@@ -170,7 +170,7 @@ body {
   }
 
   .sidebar-nav {
-    @apply flex flex-1 flex-col gap-1;
+    @apply flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto;
   }
 
   .sidebar-link {
