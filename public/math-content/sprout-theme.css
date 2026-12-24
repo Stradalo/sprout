@@ -112,23 +112,6 @@ html[data-study] body {
 
 [data-study] :is(.eyebrow, .grade, .legend, .muted, .nav-group) { color: var(--sprout-muted); }
 
-:root[data-study="atlas-formul"] {
-  --bg: var(--sprout-bg);
-  --gold: var(--sprout-accent);
-  --accent: var(--sprout-accent);
-}
-
-[data-study="atlas-formul"] :is(.marker-label, .map-actions button) {
-  color: #edf4ee;
-  background-color: #17251e;
-}
-
-[data-study="atlas-formul"] :is(.lesson-visual, #search, .directory-region .directory-topic) {
-  background: var(--sprout-raised);
-  color: var(--sprout-ink);
-  border-color: var(--sprout-line);
-}
-
 :root[data-study="functions-atlas"] {
   --paper: var(--sprout-surface);
   --dark: var(--sprout-surface);

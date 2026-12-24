@@ -1,35 +1,96 @@
 'use strict';
 
-const $ = (selector) => document.querySelector(selector);
-const canvas = $('#map');
-const ctx = canvas.getContext('2d');
-const markers = $('#markers');
-const panel = $('#panel');
-const lesson = $('#lesson');
-const directory = $('#directory');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const symbols = {wave:'∿', triangle:'△', orbit:'◉', vectors:'➚', steps:'≋', sets:'∩', dice:'◇'};
-const worldWidth = 980;
-const worldHeight = 610;
-let viewport = {width:1, height:1, dpr:1};
-let camera = {x:490, y:308, scale:1};
-let target = {...camera};
-let frame = 0;
+// Interface of the atlas: a map of sections, cards of topics and a topic page.
+// Routes: #/ — everything, #/trig — a section, #/trig/unit — a topic.
+
+const $ = selector => document.querySelector(selector);
+const SVG = 'http://www.w3.org/2000/svg';
+const WORLD = {x:30, y:36, w:930, h:558};
+const LEARNED_KEY = 'atlas-formul-learned-v1';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Line drawings on the islands, in a box from -30 to 30.
+const motifs = {
+  wave: 'M-30 0H30M-30 0C-20 -30 -10 -30 0 0S20 30 30 0',
+  triangle: 'M-28 21H25L9 -28ZM9 -28V21M9 13H1V21',
+  orbit: 'M27 0A27 27 0 1 1 -27 0A27 27 0 1 1 27 0M-23 14H22L2 -27Z',
+  vectors: 'M-24 23L22 -24M10 -21L22 -24L19 -12M-24 23L30 12M20 7L30 12L22 20',
+  steps: 'M-30 23H-16V10H-2V-3H12V-16H27',
+  sets: 'M9 0A20 20 0 1 1 -31 0A20 20 0 1 1 9 0M31 0A20 20 0 1 1 -9 0A20 20 0 1 1 31 0',
+  dice: 'M0 -30L26 -15V15L0 30L-26 15V-15ZM-26 -15L0 0L26 -15M0 0V30',
+};
+
+// Interactive lessons of Sprout that continue a section or a single topic.
+const lessonTitles = {
+  'functions-atlas':'Функции и их свойства', trigonometry:'Тригонометрия', 'race-limits':'Пределы и непрерывность',
+  'vectors-3d':'Векторы в пространстве', kombinatorika:'Комбинаторика', probability:'Вероятность',
+};
+const related = {
+  trig:['trigonometry'], graphs:['trigonometry','functions-atlas'], transforms:['functions-atlas','trigonometry'],
+  vectors:['vectors-3d'], 'infinite-geometric':['race-limits'],
+  count:['kombinatorika'], combinatorics:['kombinatorika'], binomial:['kombinatorika'],
+  outcomes:['probability'], conditional:['probability'], union:['probability'],
+};
+
+const embedded = window.parent !== window;
+const learned = new Set();
 let region;
 let topic;
-let preview;
-let previewTopic;
-let pointer;
-let lessonTrigger;
+let view;
+let animation = 0;
+let routed = false;
 
-function randomGenerator(seed) {
-  return () => {
-    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-function pointInPolygon(x, y, polygon) {
+function link(href, className, text) {
+  const node = element('a',className,text);
+  node.href = href;
+  return node;
+}
+
+function shape(tag, attributes, parent) {
+  const node = document.createElementNS(SVG,tag);
+  for (const [name,value] of Object.entries(attributes)) node.setAttribute(name,value);
+  parent.append(node);
+  return node;
+}
+
+const send = message => { if (embedded) window.parent.postMessage(message,location.origin); };
+const hrefOf = (section,item) => '#/' + section.id + (item ? '/' + item[0] : '');
+const keyOf = (section,item) => section.id + '/' + item[0];
+const learnedIn = section => section.topics.filter(item => learned.has(keyOf(section,item))).length;
+const query = () => normalize($('#search').value);
+
+function normalize(value) {
+  return value.toLowerCase().replaceAll('ё','е').trim();
+}
+
+function plural(count, one, few, many) {
+  const tens = count % 100;
+  const units = count % 10;
+  if (tens > 10 && tens < 20 || units === 0 || units > 4) return many;
+  return units === 1 ? one : few;
+}
+
+/* Map */
+
+// A closed curve through every point of the coast (Catmull–Rom as Béziers).
+function coastPath(points) {
+  const at = index => points[(index + points.length) % points.length];
+  return points.reduce((path,[x,y],i) => {
+    const [beforeX,beforeY] = at(i - 1);
+    const [nextX,nextY] = at(i + 1);
+    const [afterX,afterY] = at(i + 2);
+    return path + `C${x + (nextX - beforeX) / 6} ${y + (nextY - beforeY) / 6} ${nextX - (afterX - x) / 6} ${nextY - (afterY - y) / 6} ${nextX} ${nextY}`;
+  },'M' + points[0].join(' ')) + 'Z';
+}
+
+function insidePolygon(x, y, polygon) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const [a,b] = polygon[i];
@@ -39,619 +100,352 @@ function pointInPolygon(x, y, polygon) {
   return inside;
 }
 
-function roughCoast(points, random) {
-  const path = new Path2D();
-  path.moveTo(...points[0]);
-  points.forEach(([x,y], i) => {
-    const [nextX,nextY] = points[(i + 1) % points.length];
-    const length = Math.hypot(nextX - x, nextY - y);
-    const steps = Math.ceil(length / 5);
-    for (let k = 1; k < steps; k++) {
-      const t = k / steps;
-      const offset = (random() - .5) * 5.8;
-      path.lineTo(x + (nextX - x) * t - (nextY - y) / length * offset,
-        y + (nextY - y) * t + (nextX - x) / length * offset);
-    }
-    path.lineTo(nextX,nextY);
-  });
-  path.closePath();
-  return path;
-}
-
-function placeTopics(item) {
-  const {left,right,top,bottom} = item.bounds;
-  const count = item.topics.length;
+// Spreads the topics over the island as far from each other as they can be.
+function placeTopics(section) {
+  const {x,y,w,h} = section.bounds;
   const candidates = [];
-  for (let y = top + 24; y < bottom - 16; y += 8) {
-    for (let x = left + 24; x < right - 16; x += 8) {
-      if ([[0,0],[-16,0],[16,0],[0,-16],[0,17]].every(([dx,dy]) => pointInPolygon(x+dx,y+dy,item.coast))) {
-        candidates.push([x,y]);
-      }
+  for (let py = y + 20; py < y + h - 16; py += 8) {
+    for (let px = x + 24; px < x + w - 16; px += 8) {
+      if ([[0,0],[-14,0],[14,0],[0,-14],[0,17]].every(([dx,dy]) => insidePolygon(px + dx,py + dy,section.coast))) candidates.push([px,py]);
     }
   }
-  const points = [item.center];
-  const spacing = ([x,y],[px,py]) => Math.hypot((x-px)*.75,y-py);
-  while (points.length < count && candidates.length) {
-    candidates.sort((a,b) => Math.min(...points.map(p => spacing(b,p))) - Math.min(...points.map(p => spacing(a,p))));
-    points.push(candidates.shift());
+  const points = [section.center];
+  const distance = point => Math.min(...points.map(([x,y]) => Math.hypot((point[0] - x) * .6,point[1] - y)));
+  while (points.length < section.topics.length && candidates.length) {
+    points.push(candidates.reduce((best,point) => distance(point) > distance(best) ? point : best));
   }
   return points.sort((a,b) => a[1] - b[1]);
 }
 
-function paintTerrain(item, index, layer) {
-  const random = randomGenerator(247 + index * 857);
-  const path = roughCoast(item.coast, random);
-  item.path = path;
-  const {left,right,top,bottom} = item.bounds;
-  const [cx,cy] = item.center;
-  layer.save();
-  layer.shadowColor = '#000b';
-  layer.shadowBlur = 16;
-  layer.shadowOffsetY = 5;
-  layer.fillStyle = '#212925';
-  layer.fill(path);
-  layer.restore();
+function drawMap() {
+  const chart = $('#chart');
+  const defs = shape('defs',{},chart);
+  const pattern = shape('pattern',{id:'grid',width:20,height:20,patternUnits:'userSpaceOnUse'},defs);
+  shape('path',{d:'M20 0H0V20',class:'grid-line'},pattern);
+  shape('rect',{x:-2000,y:-2000,width:5000,height:5000,fill:'url(#grid)'},chart);
 
-  layer.save();
-  layer.clip(path);
-  const gradient = layer.createRadialGradient(cx - 25,cy - 30,10,cx,cy,190);
-  gradient.addColorStop(0,item.color + '75');
-  gradient.addColorStop(.7,item.color + '39');
-  gradient.addColorStop(1,item.color + '18');
-  layer.fillStyle = gradient;
-  layer.fillRect(left,top,right-left,bottom-top);
-  layer.strokeStyle = '#b6a77b35';
-  layer.lineWidth = .6;
-  for (let k = 0; k < 19; k++) {
-    const x = left + random() * (right - left);
-    const y = top + random() * (bottom - top);
-    const tilt = random() * Math.PI;
-    const shape = Array.from({length:18}, () => .83 + random() * .32);
-    for (let r = 5; r < 76; r += 4.4) {
-      layer.beginPath();
-      for (let step = 0; step <= 54; step++) {
-        const angle = step / 54 * Math.PI * 2;
-        const segment = step / 3;
-        const base = shape[Math.floor(segment)%18];
-        const next = shape[(Math.floor(segment)+1)%18];
-        const radius = r * (base + (next-base) * (segment%1));
-        const dx = Math.cos(angle) * radius;
-        const dy = Math.sin(angle) * radius * .5;
-        const px = x + dx*Math.cos(tilt) - dy*Math.sin(tilt);
-        const py = y + dx*Math.sin(tilt) + dy*Math.cos(tilt);
-        if (step === 0) layer.moveTo(px,py);
-        else layer.lineTo(px,py);
-      }
-      layer.stroke();
-    }
-  }
-  for (let i = 0; i < 3200; i++) {
-    const x = left + random() * (right-left);
-    const y = top + random() * (bottom-top);
-    layer.fillStyle = i % 2 ? '#e7d6a128' : '#080e0c48';
-    layer.fillRect(x,y,random()*1.7+.3,.7);
-  }
-  layer.lineWidth = 5;
-  layer.strokeStyle = '#171a1570';
-  layer.stroke(path);
-  layer.restore();
-  layer.lineWidth = .85;
-  layer.strokeStyle = item.color + '9b';
-  layer.stroke(path);
-}
-
-const terrain = document.createElement('canvas');
-terrain.width = worldWidth * 2;
-terrain.height = worldHeight * 2;
-const terrainCtx = terrain.getContext('2d');
-terrainCtx.scale(2,2);
-for (const [index,item] of regions.entries()) {
-  const x = item.coast.map(([px]) => px);
-  const y = item.coast.map(([,py]) => py);
-  item.bounds = {left:Math.min(...x), right:Math.max(...x), top:Math.min(...y), bottom:Math.max(...y)};
-  item.points = placeTopics(item);
-  paintTerrain(item,index,terrainCtx);
-}
-
-function traceLinks(points, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1 / camera.scale;
-  ctx.setLineDash([4 / camera.scale,6 / camera.scale]);
-  ctx.beginPath();
-  for (const [a,b] of points) {
-    ctx.moveTo(...a);
-    ctx.quadraticCurveTo((a[0]+b[0])/2 + 13,(a[1]+b[1])/2 - 12,...b);
-  }
-  ctx.stroke();
-  ctx.setLineDash([]);
-}
-
-const sea = document.createElement('canvas');
-sea.width = worldWidth;
-sea.height = worldHeight;
-const seaCtx = sea.getContext('2d');
-const seaRandom = randomGenerator(325);
-for (let i = 0; i < 9400; i++) {
-  seaCtx.fillStyle = i % 2 ? '#bbb09717' : '#05090825';
-  seaCtx.fillRect(seaRandom()*worldWidth,seaRandom()*worldHeight,1+seaRandom()*2,.65);
-}
-
-function draw() {
-  const {width,height,dpr} = viewport;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const water = ctx.createRadialGradient(width*.49,height*.47,10,width*.5,height*.47,Math.max(width,height)*.7);
-  water.addColorStop(0,'#2b3533');
-  water.addColorStop(1,'#12191b');
-  ctx.fillStyle = water;
-  ctx.fillRect(0,0,width,height);
-  ctx.drawImage(sea,0,0,width,height);
-  ctx.save();
-  ctx.translate(width/2,height/2);
-  ctx.scale(camera.scale,camera.scale);
-  ctx.translate(-camera.x,-camera.y);
-  const minX = camera.x - width/2/camera.scale;
-  const minY = camera.y - height/2/camera.scale;
-  const maxX = minX + width/camera.scale;
-  const maxY = minY + height/camera.scale;
-  ctx.lineWidth = .7/camera.scale;
-  ctx.strokeStyle = '#c0ac7440';
-  ctx.beginPath();
-  for (let x = Math.ceil(minX/50)*50; x < maxX; x += 50) {
-    ctx.moveTo(x,minY);
-    ctx.lineTo(x,maxY);
-  }
-  for (let y = Math.ceil(minY/50)*50; y < maxY; y += 50) {
-    ctx.moveTo(minX,y);
-    ctx.lineTo(maxX,y);
-  }
-  ctx.stroke();
-  ctx.drawImage(terrain,0,0,worldWidth,worldHeight);
-  if (region) {
-    ctx.strokeStyle = region.color;
-    ctx.lineWidth = 1.5/camera.scale;
-    ctx.stroke(region.path);
-    ctx.fillStyle = region.color + '18';
-    ctx.fill(region.path);
-    const connections = region.points.slice(1).map((p,i) => {
-      const closest = region.points.slice(0,i+1).reduce((best,q) =>
-        Math.hypot(q[0]-p[0],q[1]-p[1]) < Math.hypot(best[0]-p[0],best[1]-p[1]) ? q : best);
-      return [p,closest];
+  for (const section of regions) {
+    const xs = section.coast.map(point => point[0]);
+    const ys = section.coast.map(point => point[1]);
+    section.bounds = {x:Math.min(...xs), y:Math.min(...ys), w:Math.max(...xs) - Math.min(...xs), h:Math.max(...ys) - Math.min(...ys)};
+    section.points = placeTopics(section);
+    section.path = coastPath(section.coast);
+    section.group = shape('g',{class:'island','data-region':section.id},chart);
+    for (const className of ['shelf far','shelf','land']) shape('path',{d:section.path,class:className},section.group);
+    shape('path',{
+      d:motifs[section.icon], class:'motif',
+      transform:`translate(${section.center.join(' ')}) scale(${Math.min(section.bounds.w,section.bounds.h) / 74})`,
+    },section.group);
+    shape('polyline',{points:section.points.join(' '),class:'trail'},section.group);
+    section.group.addEventListener('click',() => {
+      if (section !== region) location.hash = hrefOf(section);
     });
-    traceLinks(connections,region.color+'ab');
-  } else {
-    traceLinks([[0,1],[0,3],[1,2],[1,4],[2,5],[2,6],[3,4],[4,5],[4,6],[5,6]].map(([a,b]) =>
-      [regions[a].center,regions[b].center]),'#c1ae7672');
-    if (preview) {
-      ctx.strokeStyle = preview.color;
-      ctx.lineWidth = 1.6 / camera.scale;
-      ctx.stroke(preview.path);
-      ctx.fillStyle = preview.color + '19';
-      ctx.fill(preview.path);
-    }
-  }
-  ctx.restore();
-  for (const marker of markers.children) {
-    const x = (+marker.dataset.x-camera.x)*camera.scale + width/2;
-    const y = (+marker.dataset.y-camera.y)*camera.scale + height/2;
-    marker.style.left = x+'px';
-    marker.style.top = y+'px';
-    marker.hidden = x < -55 || x > width+55 || y < -40 || y > height+40;
   }
 }
 
-function animate() {
-  frame = 0;
-  const factor = motion.matches ? 1 : .18;
-  let moving = false;
-  for (const key of ['x','y','scale']) {
-    const delta = target[key] - camera[key];
-    const threshold = key === 'scale' ? .0005 : .08;
-    camera[key] = Math.abs(delta) <= threshold ? target[key] : camera[key] + delta*factor;
-    moving ||= camera[key] !== target[key];
+// The part of the map to show, widened to the proportions of the frame.
+function fit({x,y,w,h}) {
+  const frame = $('#map');
+  const ratio = (frame.clientWidth || 1) / (frame.clientHeight || 1);
+  const width = Math.max(w,h * ratio);
+  const height = Math.max(h,w / ratio);
+  return {x:x + (w - width) / 2, y:y + (h - height) / 2, w:width, h:height};
+}
+
+function applyView(next) {
+  view = next;
+  $('#chart').setAttribute('viewBox',[view.x,view.y,view.w,view.h].join(' '));
+  for (const marker of $('#markers').children) {
+    marker.style.left = (marker.dataset.x - view.x) / view.w * 100 + '%';
+    marker.style.top = (marker.dataset.y - view.y) / view.h * 100 + '%';
   }
-  draw();
-  if (moving) requestDraw();
 }
 
-function requestDraw() {
-  if (!frame) frame = requestAnimationFrame(animate);
+function moveTo(next) {
+  cancelAnimationFrame(animation);
+  if (!view || reducedMotion.matches) return applyView(next);
+  const from = view;
+  const started = performance.now();
+  const step = now => {
+    const time = Math.min(1,Math.max(0,(now - started) / 480));
+    const eased = 1 - (1 - time) ** 3;
+    applyView(Object.fromEntries(['x','y','w','h'].map(key => [key,from[key] + (next[key] - from[key]) * eased])));
+    if (time < 1) animation = requestAnimationFrame(step);
+  };
+  animation = requestAnimationFrame(step);
 }
 
-function baseScale() {
-  return Math.max(.01,Math.min((viewport.width-8)/worldWidth,(viewport.height-15)/worldHeight));
+function targetView() {
+  if (!region || query()) return fit(WORLD);
+  const {x,y,w,h} = region.bounds;
+  return fit({x:x - 24, y:y - 30, w:w + 48, h:h + 56});
 }
 
-function fitCamera() {
-  if (region) {
-    const {left,right,top,bottom} = region.bounds;
-    const scale = Math.max(baseScale(),Math.min((viewport.width-40)/(right-left),(viewport.height-65)/(bottom-top)));
-    target = {x:(left+right)/2, y:(top+bottom)/2, scale};
-  } else {
-    target = {x:490, y:305, scale:baseScale()};
-  }
-  updateControls();
-  requestDraw();
-}
-
-function zoom(amount) {
-  const scale = Math.min(baseScale()*10,Math.max(baseScale(),target.scale*amount));
-  target = {...target,scale};
-  if (scale === baseScale() && !region) target = {x:490,y:305,scale};
-  updateControls();
-  requestDraw();
-}
-
-function updateControls() {
-  $('#zoom-in').disabled = target.scale >= baseScale()*10;
-  $('#zoom-out').disabled = target.scale <= baseScale();
-}
-
-new ResizeObserver(([entry]) => {
-  const {width,height} = entry.contentRect;
-  if (width < 60 || height < 70) return;
-  viewport = {width,height,dpr:Math.min(devicePixelRatio,2)};
-  canvas.width = Math.round(width*viewport.dpr);
-  canvas.height = Math.round(height*viewport.dpr);
-  fitCamera();
-}).observe(canvas);
-
-function navigate(item, selectedTopic) {
-  location.hash = '#/' + (item ? item.id : '') + (selectedTopic ? '/' + selectedTopic[0] : '');
-}
-
-function route() {
-  const [,id,topicId] = location.hash.slice(1).split('/');
-  const nextRegion = regions.find(item => item.id === id);
-  const nextTopic = nextRegion?.topics.find(item => item[0] === topicId);
-  const changedRegion = nextRegion !== region;
-  region = nextRegion;
-  topic = nextTopic;
-  preview = region;
-  previewTopic = topic;
-  showPanel();
-  showBreadcrumbs();
-  if (changedRegion || !markers.children.length) {
-    showMarkers();
-    fitCamera();
-  } else {
-    markSelection();
-    requestDraw();
-  }
-  $('#chart-label').textContent = region ? region.name.toUpperCase() : 'ОБЩАЯ КАРТА';
-  if (topic) openLesson();
-  else if (lesson.open) lesson.close();
-}
-
-function showBreadcrumbs() {
-  const crumbs = $('#breadcrumbs');
-  const root = document.createElement('a');
-  root.href = '#/';
-  root.textContent = 'Общая карта';
-  crumbs.replaceChildren(root);
-  if (region) {
-    const regionLink = document.createElement('a');
-    regionLink.href = '#/' + region.id;
-    regionLink.textContent = region.name;
-    crumbs.append(' / ',regionLink);
-  }
-  if (topic) {
-    const label = document.createElement('span');
-    label.textContent = topic[1];
-    crumbs.append(' / ',label);
-  }
-  crumbs.lastElementChild.setAttribute('aria-current','page');
-}
-
-function showMarkers() {
+function showMarkers(found) {
+  const markers = $('#markers');
+  const zoomed = region && !query();
   markers.replaceChildren();
-  const addMarker = (point,label,key,color,symbol,activate,inspect) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = region ? 'marker pin' : 'marker';
-    [button.dataset.x,button.dataset.y] = point;
-    button.dataset.key = key;
-    button.style.setProperty('--accent',color);
-    button.innerHTML = '<span class="marker-dot" aria-hidden="true"><b>'+symbol+'</b></span><span class="marker-label">'+label+'</span>';
-    button.addEventListener('click',() => { lessonTrigger = button; activate(); });
-    button.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') inspect(); });
-    button.addEventListener('focus',inspect);
-    markers.append(button);
+  $('#map').classList.toggle('zoomed',Boolean(zoomed));
+  $('#map-back').hidden = !zoomed;
+
+  const add = (section,[x,y],marker) => {
+    [marker.dataset.x,marker.dataset.y] = [x,y];
+    marker.dataset.region = section.id;
+    markers.append(marker);
   };
-  if (region) {
-    region.topics.forEach((item,index) => addMarker(region.points[index],item[1],item[0],region.color,'',
-      () => navigate(region,item),() => inspect(region,item)));
-  } else {
-    regions.forEach(item => addMarker(item.center,item.name,item.id,item.color,symbols[item.icon],
-      () => navigate(item),() => inspect(item)));
+
+  for (const section of regions) {
+    const hits = found.get(section)?.length ?? 0;
+    section.group.classList.toggle('active',section === region && Boolean(zoomed));
+    section.group.classList.toggle('dimmed',zoomed ? section !== region : !hits);
+    if (zoomed) continue;
+    const marker = link(hrefOf(section),hits ? 'marker' : 'marker dimmed');
+    marker.append(element('strong','',section.name),element('small','',query()
+      ? hits + ' ' + plural(hits,'тема','темы','тем')
+      : learnedIn(section) + ' из ' + section.topics.length));
+    add(section,section.center,marker);
   }
-  markSelection();
+
+  if (zoomed) region.topics.forEach((item,index) => {
+    const pin = link(hrefOf(region,item),'pin');
+    if (learned.has(keyOf(region,item))) pin.classList.add('learned');
+    pin.append(element('b','',index + 1),element('span','',item[1]));
+    add(region,region.points[index],pin);
+  });
 }
 
-function markSelection() {
-  const active = region ? previewTopic?.[0] : preview?.id;
-  for (const button of markers.children) button.setAttribute('aria-pressed',button.dataset.key === active);
-  for (const button of panel.querySelectorAll('[data-key]')) button.setAttribute('aria-pressed',button.dataset.key === active);
-}
+/* Cards */
 
-function inspect(item, selectedTopic) {
-  if (preview === item && previewTopic === selectedTopic) return;
-  preview = item;
-  previewTopic = selectedTopic;
-  showPanel();
-  markSelection();
-  requestDraw();
-}
-
-function drawEmblem(element,kind,color) {
-  const pen = element.getContext('2d');
-  pen.scale(2,2);
-  pen.translate(42,42);
-  pen.strokeStyle = color;
-  pen.fillStyle = color;
-  pen.lineWidth = 1.25;
-  const curve = (points,close=false) => {
-    pen.beginPath();
-    pen.moveTo(...points[0]);
-    for (const point of points.slice(1)) pen.lineTo(...point);
-    if (close) pen.closePath();
-    pen.stroke();
-  };
-  const circle = (x,y,r,fill=false) => {
-    pen.beginPath();
-    pen.arc(x,y,r,0,Math.PI*2);
-    if (fill) pen.fill();
-    else pen.stroke();
-  };
-  switch (kind) {
-    case 'wave':
-      curve([[-31,0],[31,0]]);
-      curve(Array.from({length:61},(_,i) => [i-30,-23*Math.sin((i-30)/30*Math.PI)]));
-      for (const x of [-15,0,15]) circle(x,-23*Math.sin(x/30*Math.PI),2.4,true);
-      break;
-    case 'triangle':
-      curve([[-28,21],[25,21],[9,-28]],true);
-      curve([[9,-28],[9,21],[1,21],[1,13],[9,13]]);
-      circle(9,-28,2,true);
-      break;
-    case 'orbit':
-      circle(0,0,27);
-      curve([[-23,14],[22,14],[2,-27]],true);
-      circle(0,0,2,true);
-      break;
-    case 'vectors':
-      curve([[-24,23],[22,-24],[10,-21]]);
-      curve([[22,-24],[19,-12]]);
-      curve([[-24,23],[30,12],[20,7]]);
-      curve([[30,12],[22,20]]);
-      circle(-24,23,3,true);
-      break;
-    case 'steps':
-      curve([[-30,23],[-16,23],[-16,10],[-2,10],[-2,-3],[12,-3],[12,-16],[27,-16]]);
-      curve([[-25,13],[23,-26]]);
-      for (const [x,y] of [[-25,13],[-9,0],[7,-13],[23,-26]]) circle(x,y,2.5,true);
-      break;
-    case 'sets':
-      circle(-11,0,20);
-      circle(11,0,20);
-      circle(0,0,3,true);
-      break;
-    case 'dice':
-      curve([[0,-31],[26,-15],[26,15],[0,31],[-26,15],[-26,-15],[0,-31],[0,0],[26,15]]);
-      curve([[-26,15],[0,0],[26,-15]]);
-      for (const [x,y] of [[-15,1],[15,1],[0,12],[0,22],[0,-19]]) circle(x,y,2,true);
-      break;
-    default:
-      circle(0,0,27);
-      curve([[0,-34],[7,-7],[34,0],[7,7],[0,34],[-7,7],[-34,0],[-7,-7]],true);
-      curve([[0,-34],[0,34]]);
-      curve([[-34,0],[34,0]]);
-      circle(0,0,3,true);
+function matchingTopics() {
+  const words = query().split(/\s+/).filter(Boolean);
+  const found = new Map();
+  for (const section of regions) {
+    if (!words.length && region && section !== region) continue;
+    const topics = section.topics.filter(item => {
+      const text = normalize([section.name,...item.slice(1,4)].join(' '));
+      return words.every(word => text.includes(word));
+    });
+    if (topics.length) found.set(section,topics);
   }
+  return found;
 }
 
-function showPanel() {
-  const selectedRegion = preview;
-  const selected = previewTopic;
-  panel.style.setProperty('--accent',selectedRegion?.color ?? 'var(--gold)');
-  const title = selected?.[1] ?? selectedRegion?.name ?? 'Карта математики';
-  const subtitle = selected ? selectedRegion.name : selectedRegion ? 'Раздел' : 'Атлас для 9–10 классов';
-  const detail = selected?.[2] ?? selectedRegion?.intro ?? 'Выберите раздел на карте. Приблизьте его, чтобы найти отдельные темы, формулы и примеры.';
-  const entries = region ? region.topics : regions;
-  panel.innerHTML = '<div class="emblem"><canvas width="168" height="168" aria-hidden="true"></canvas></div>'
-    + '<p class="eyebrow">'+subtitle+'</p><h1>'+title+'</h1><p class="intro">'+detail+'</p>'
-    + (selected ? '<div class="formula"></div><button class="primary" id="read-topic">Открыть теорию</button>'
-      : selectedRegion && !region ? '<button class="primary" id="enter-region">Приблизить раздел</button>' : '')
-    + '<div class="panel-list"'+(selected || selectedRegion && !region ? ' style="margin-top:16px"' : '')+'></div>';
-  const motif = {unit:'orbit', radians:'orbit', lines:'vectors', segments:'triangle', polygon:'triangle', count:'steps', binomial:'steps', conditional:'sets', union:'sets'};
-  drawEmblem(panel.querySelector('canvas'),motif[selected?.[0]] ?? selectedRegion?.icon,selectedRegion?.color ?? '#d9ba83');
-  if (selected) {
-    panel.querySelector('.formula').append(renderFormula(selected, true));
-    $('#read-topic').onclick = () => {
-      lessonTrigger = [...markers.children].find(marker => marker.dataset.key === selected[0]);
-      navigate(region,selected);
-    };
-  }
-  if ($('#enter-region')) $('#enter-region').onclick = () => navigate(selectedRegion);
-  for (const entry of entries) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.key = region ? entry[0] : entry.id;
-    const badge = document.createElement('span');
-    badge.setAttribute('aria-hidden','true');
-    badge.textContent = region ? '◇' : symbols[entry.icon];
-    badge.style.setProperty('--item-color',entry.color ?? 'var(--accent)');
-    button.append(badge,region ? entry[1] : entry.name);
-    button.onclick = () => {
-      lessonTrigger = region ? [...markers.children].find(marker => marker.dataset.key === entry[0]) : null;
-      if (region && topic === entry) openLesson();
-      else if (region) navigate(region,entry);
-      else navigate(entry);
-    };
-    panel.querySelector('.panel-list').append(button);
-  }
-  markSelection();
+function topicCard(section, item) {
+  const card = link(hrefOf(section,item),'topic-card');
+  const done = learned.has(keyOf(section,item));
+  const heading = element('h3','',item[1]);
+  const number = element('span',done ? 'number learned' : 'number',done ? '✓' : section.topics.indexOf(item) + 1);
+  if (done) number.setAttribute('aria-label','Изучено');
+  const top = element('div','card-top');
+  top.append(number,heading);
+  const formula = element('div','card-formula');
+  formula.innerHTML = topicMath[item[0]][0];
+  card.append(top,formula,element('p','',item[2]));
+  return card;
 }
 
-function renderFormula(item, previewOnly = false) {
-  const entries = topicMath[item[0]];
-  const list = document.createDocumentFragment();
-  for (const math of previewOnly ? entries.slice(0,1) : entries) {
-    const line = document.createElement('div');
-    line.className = 'formula-line';
-    line.innerHTML = math;
-    list.append(line);
-  }
-  return list;
+// Shrinks a long formula to its card. One that would become unreadable fades out.
+function fitFormulas() {
+  const boxes = [...document.querySelectorAll('.card-formula')];
+  boxes.forEach(box => {
+    box.style.fontSize = '';
+    box.classList.remove('cut');
+  });
+  const scales = boxes.map(box => {
+    const {paddingLeft,paddingRight} = getComputedStyle(box);
+    const space = Number.parseFloat(paddingLeft) + Number.parseFloat(paddingRight);
+    return (box.clientWidth - space) / (box.scrollWidth - space);
+  });
+  boxes.forEach((box,index) => {
+    if (scales[index] >= 1) return;
+    box.style.fontSize = Math.max(.68,scales[index] * .97) + 'em';
+    box.classList.toggle('cut',scales[index] < .68);
+  });
 }
 
-function lessonSection(label, paragraphs, className = '') {
-  const section = document.createElement('section');
-  if (className) section.className = className;
-  const h3 = document.createElement('h3');
-  h3.textContent = label;
-  section.append(h3);
-  for (const fragment of paragraphs) {
-    const p = document.createElement('p');
-    p.innerHTML = fragment;
-    section.append(p);
+function showBrowse() {
+  const found = matchingTopics();
+  const count = [...found.values()].reduce((sum,topics) => sum + topics.length,0);
+
+  const chips = $('#chips');
+  chips.replaceChildren(link('#/','chip','Все'),...regions.map(section => {
+    const chip = link(hrefOf(section),'chip',section.name);
+    chip.dataset.region = section.id;
+    return chip;
+  }));
+  if (!query()) chips.children[region ? regions.indexOf(region) + 1 : 0].setAttribute('aria-current','true');
+
+  $('#found').textContent = !query() ? '' : count
+    ? 'Найдено: ' + count + ' ' + plural(count,'тема','темы','тем')
+    : 'По этому запросу тем нет. Попробуйте другое слово.';
+
+  $('#sections').replaceChildren(...[...found].map(([section,topics]) => {
+    const block = element('section','section');
+    block.dataset.region = section.id;
+    const heading = element('header','section-heading');
+    heading.append(element('h2','',section.name),element('p','',section.intro));
+    const cards = element('div','cards');
+    cards.append(...topics.map(item => topicCard(section,item)));
+    block.append(heading,cards);
+    return block;
+  }));
+
+  fitFormulas();
+  showMarkers(found);
+}
+
+/* Topic page */
+
+function textSection(title, paragraphs) {
+  const section = element('section');
+  section.append(element('h3','',title));
+  for (const html of paragraphs) {
+    const paragraph = element('p');
+    paragraph.innerHTML = html;
+    section.append(paragraph);
   }
   return section;
 }
 
-function openLesson() {
-  if (!topic) return;
-  const [id,title] = topic;
+function mathLine(html) {
+  const line = element('div','formula-line');
+  line.tabIndex = 0;
+  line.innerHTML = html;
+  return line;
+}
+
+function neighbour(section, item, label, className) {
+  const node = link(hrefOf(section,item),'neighbour ' + className);
+  node.dataset.region = section.id;
+  node.append(element('small','',label),element('strong','',item[1]));
+  return node;
+}
+
+function showTopic() {
+  const [id,title,description] = topic;
   const [theory,notation] = topicTheory[id];
-  const content = $('#lesson-content');
-  content.replaceChildren();
-  const subtitle = document.createElement('p');
-  subtitle.className = 'eyebrow';
-  subtitle.textContent = region.name;
-  const heading = document.createElement('div');
-  heading.className = 'dialog-heading';
-  const h2 = document.createElement('h2');
-  h2.id = 'lesson-title';
-  h2.textContent = title;
-  const closeForm = document.createElement('form');
-  closeForm.method = 'dialog';
-  closeForm.innerHTML = '<button aria-label="Закрыть" autofocus>×</button>';
-  heading.append(h2,closeForm);
+  const [exampleText,exampleMath] = topicExamples[id];
+  const key = keyOf(region,topic);
+  const page = $('#topic');
+  page.dataset.region = region.id;
 
-  const body = document.createElement('div');
-  body.className = 'lesson-body';
-  const explanation = lessonSection('Как это работает',theory,'lesson-theory');
-  explanation.append(lessonSection('Обозначения и условия',notation,'lesson-notation'));
-  body.append(explanation,createDiagram(id));
+  const crumbs = element('nav','crumbs');
+  crumbs.setAttribute('aria-label','Путь по атласу');
+  crumbs.append(link('#/','','Атлас'),element('span','','/'),link(hrefOf(region),'',region.name));
 
-  const formulas = document.createElement('section');
-  const formulaTitle = document.createElement('h3');
-  formulaTitle.textContent = 'Формулы';
-  const formulaBox = document.createElement('div');
-  formulaBox.className = 'formula formula-group';
-  formulaBox.append(renderFormula(topic));
-  formulas.append(formulaTitle,formulaBox);
+  const heading = element('header','topic-heading');
+  const words = element('div');
+  words.append(element('h2','',title),element('p','',description));
+  const mark = element('button','mark');
+  mark.type = 'button';
+  const showMark = () => {
+    mark.textContent = learned.has(key) ? '✓ Изучено' : 'Отметить изученной';
+    mark.setAttribute('aria-pressed',learned.has(key));
+  };
+  mark.onclick = () => {
+    if (!learned.delete(key)) learned.add(key);
+    window.SproutProgress.setItem(LEARNED_KEY,JSON.stringify([...learned]));
+    showMark();
+  };
+  showMark();
+  heading.append(words,mark);
 
-  const [exampleText, exampleMath] = topicExamples[id];
-  const example = lessonSection('Пример',exampleText);
-  const calculation = document.createElement('div');
-  calculation.className = 'formula formula-line';
-  calculation.innerHTML = exampleMath;
-  example.append(calculation);
+  const formulas = element('section','formulas');
+  formulas.append(element('h3','','Формулы'),...topicMath[id].map(mathLine));
 
-  content.append(subtitle,heading,body,formulas,example);
-  lesson.style.setProperty('--accent',region.color);
-  lesson.scrollTop = 0;
-  if (!lesson.open) lesson.showModal();
-}
+  const example = textSection('Пример',exampleText);
+  example.className = 'example';
+  example.append(mathLine(exampleMath));
 
-function renderDirectory() {
-  const query = $('#search').value.toLowerCase().trim().replaceAll('ё','е');
-  const list = $('#directory-list');
-  list.replaceChildren();
-  const matches = (text) => text.toLowerCase().replaceAll('ё','е').includes(query);
-  for (const item of regions) {
-    const topics = item.topics.filter(entry => matches(item.name) || matches(entry.slice(1,4).join(' ')));
-    if (!topics.length) continue;
-    const group = document.createElement('div');
-    group.className = 'directory-region';
-    const add = (text,selected) => {
-      const button = document.createElement('button');
-      button.textContent = text;
-      if (selected) button.className = 'directory-topic';
-      button.onclick = () => {
-        directory.close();
-        if (selected && selected === topic) openLesson();
-        else navigate(item,selected);
-      };
-      group.append(button);
-    };
-    add(item.name);
-    topics.forEach(entry => add(entry[1],entry));
-    list.append(group);
-  }
-  if (!list.children.length) list.textContent = 'Темы по этому запросу не найдены.';
-}
+  const main = element('div','topic-text');
+  main.append(formulas,textSection('Как это работает',theory),textSection('Обозначения и условия',notation));
+  const side = element('div','topic-side');
+  side.append(...[createDiagram(id),example].filter(Boolean));
+  const columns = element('div','topic-columns');
+  columns.append(main,side);
 
-lesson.addEventListener('close',() => {
-  if (topic && location.hash.endsWith('/'+topic[0])) {
-    history.replaceState(null,'','#/'+region.id);
-    topic = undefined;
-    showBreadcrumbs();
-  }
-  if (lessonTrigger?.isConnected) lessonTrigger.focus();
-  lessonTrigger = null;
-});
-$('#open-index').onclick = () => {
-  $('#search').value = '';
-  renderDirectory();
-  directory.showModal();
-};
-$('#search').oninput = renderDirectory;
-$('#zoom-in').onclick = () => zoom(1.25);
-$('#zoom-out').onclick = () => zoom(.8);
-$('#reset').onclick = () => {
-  if (region) navigate();
-  else {
-    inspect(undefined);
-    fitCamera();
-  }
-};
-canvas.addEventListener('pointerdown',event => {
-  if (!event.isPrimary || event.button !== 0) return;
-  pointer = {id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
-  canvas.setPointerCapture(event.pointerId);
-});
-function regionAtPointer(event) {
-  const rect = canvas.getBoundingClientRect();
-  const x = (event.clientX-rect.left-viewport.width/2)/camera.scale+camera.x;
-  const y = (event.clientY-rect.top-viewport.height/2)/camera.scale+camera.y;
-  return regions.find(item => pointInPolygon(x,y,item.coast));
-}
-
-canvas.addEventListener('pointermove',event => {
-  if (pointer?.id !== event.pointerId) {
-    if (!region && event.pointerType === 'mouse') {
-      const hit = regionAtPointer(event);
-      if (hit) inspect(hit);
+  const footer = element('footer');
+  const lessons = related[id] ?? related[region.id];
+  if (lessons) {
+    const more = element('section','more');
+    more.append(element('h3','','Разобрать на уроке'));
+    for (const slug of lessons) {
+      const lesson = link('/lessons/materials/' + slug,'lesson-link',lessonTitles[slug] + ' →');
+      lesson.addEventListener('click',event => {
+        if (!embedded || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        // The sandboxed frame may not navigate Sprout itself, so it asks.
+        event.preventDefault();
+        send({type:'sprout-math:open',slug});
+      });
+      more.append(lesson);
     }
-    return;
+    footer.append(more);
   }
-  const dx = event.clientX - pointer.x;
-  const dy = event.clientY - pointer.y;
-  if (!pointer.moved && Math.hypot(dx,dy) < 5) return;
-  pointer = {...pointer,x:event.clientX,y:event.clientY,moved:true};
-  target.x = Math.max(0,Math.min(worldWidth,target.x - dx/camera.scale));
-  target.y = Math.max(0,Math.min(worldHeight,target.y - dy/camera.scale));
-  requestDraw();
-});
-canvas.addEventListener('pointerup',event => {
-  if (pointer?.id !== event.pointerId) return;
-  if (!pointer.moved && !region) {
-    const hit = regionAtPointer(event);
-    if (hit) navigate(hit);
+  const all = regions.flatMap(section => section.topics.map(item => [section,item]));
+  const position = all.findIndex(([,item]) => item === topic);
+  const neighbours = element('nav','neighbours');
+  neighbours.setAttribute('aria-label','Соседние темы');
+  if (all[position - 1]) neighbours.append(neighbour(...all[position - 1],'← Предыдущая','previous'));
+  if (all[position + 1]) neighbours.append(neighbour(...all[position + 1],'Следующая →','next'));
+  footer.append(neighbours);
+
+  page.replaceChildren(crumbs,heading,columns,footer);
+}
+
+/* Routing */
+
+function route() {
+  const [,regionId,topicId] = location.hash.split('/');
+  const wasTopic = topic;
+  region = regions.find(section => section.id === regionId);
+  topic = region?.topics.find(item => item[0] === topicId);
+
+  $('#browse').hidden = Boolean(topic);
+  $('#topic').hidden = !topic;
+  if (topic) showTopic();
+  else {
+    // Choosing a section replaces a search. Returning from a topic keeps it.
+    if (routed && !wasTopic) $('#search').value = '';
+    showBrowse();
+    if (wasTopic) applyView(targetView());
+    else moveTo(targetView());
   }
-  pointer = null;
+
+  send({type:'sprout-math:route',hash:topic ? hrefOf(region,topic) : region ? hrefOf(region) : '#/'});
+  const hiddenTop = Number.parseFloat(document.documentElement.style.getPropertyValue('--sprout-visible-top'));
+  if (routed && (topic || wasTopic)) {
+    if (!embedded) scrollTo(0,0);
+    else if (hiddenTop > 0) window.SproutMathScroll();
+  }
+  routed = true;
+}
+
+$('#search').addEventListener('input',() => {
+  showBrowse();
+  moveTo(targetView());
 });
-canvas.addEventListener('lostpointercapture',() => { pointer = null; });
-window.addEventListener('hashchange',route);
+addEventListener('hashchange',route);
+new ResizeObserver(() => {
+  if ($('#browse').hidden) return;
+  cancelAnimationFrame(animation);
+  applyView(targetView());
+  fitFormulas();
+}).observe($('#map'));
+
+drawMap();
 route();
+window.SproutProgress.ready.then(() => {
+  let saved;
+  try {
+    saved = JSON.parse(window.SproutProgress.getItem(LEARNED_KEY));
+  } catch {
+    // Unreadable progress is the same as none.
+  }
+  if (!Array.isArray(saved) || !saved.length) return;
+  saved.forEach(key => learned.add(key));
+  if (topic) showTopic();
+  else {
+    showBrowse();
+    applyView(targetView());
+  }
+});
