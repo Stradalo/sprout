@@ -1,14 +1,19 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { MathResource } from "@/lib/math-resources";
+import { getMathResource, mathResourcePath, type MathResource } from "@/lib/math-resources";
 
 const progressKeys: Record<string, string> = {
     "calculus-10": "calculus-10-progress-v1",
     "trigonometry": "trigonometry-progress-v1",
     "perpendicular-iso": "perp-iso-v1",
     "kombinatorika": "komb-score",
+    "atlas-formul": "atlas-formul-learned-v1",
 };
+
+// Routes inside a material that has them, such as "#/trig/unit" in the atlas.
+const ROUTE = /^#\/[\w-]*(?:\/[\w-]+)?$/;
 
 function sendViewport(iframe: HTMLIFrameElement | null, scrollOnly = false) {
     iframe?.contentWindow?.postMessage({
@@ -19,7 +24,16 @@ function sendViewport(iframe: HTMLIFrameElement | null, scrollOnly = false) {
     }, "*");
 }
 
-export default function ResourceViewer({ resource }: { resource: MathResource }) {
+type Props = {
+    resource: MathResource,
+    // Atlas topic to start on.
+    topic?: string,
+    // Mirror the inner route in the address bar, so that a topic can be linked to.
+    syncRoute?: boolean,
+};
+
+export default function ResourceViewer({ resource, topic, syncRoute = false }: Props) {
+    const router = useRouter();
     const frame = useRef<HTMLIFrameElement>(null);
     const currentPath = useRef<string | null>(null);
     const [attempt, setAttempt] = useState(0);
@@ -61,6 +75,16 @@ export default function ResourceViewer({ resource }: { resource: MathResource })
                 }
                 return;
             }
+            if (type === "sprout-math:open") {
+                if (typeof data.slug === "string" && getMathResource(data.slug)) router.push(mathResourcePath(data.slug));
+                return;
+            }
+            if (type === "sprout-math:route") {
+                if (!syncRoute || typeof data.hash !== "string" || !ROUTE.test(data.hash)) return;
+                const hash = data.hash === "#/" ? "" : data.hash;
+                if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
+                return;
+            }
             if (!progressKey) return;
             if (type === "sprout-math:read-progress") {
                 let saved: string | null = null;
@@ -95,7 +119,22 @@ export default function ResourceViewer({ resource }: { resource: MathResource })
             window.removeEventListener("resize", requestLayout);
             cancelAnimationFrame(animationFrame);
         };
-    }, [attempt, resource.slug]);
+    }, [attempt, resource.slug, router, syncRoute]);
+
+    // The server never sees the hash, so a linked topic is opened after mount.
+    useEffect(() => {
+        if (!syncRoute) return;
+
+        function openLinkedRoute() {
+            if (frame.current && location.hash.length > 1 && ROUTE.test(location.hash)) {
+                frame.current.src = `/math-content/${resource.slug}/index.html${location.hash}`;
+            }
+        }
+
+        openLinkedRoute();
+        window.addEventListener("hashchange", openLinkedRoute);
+        return () => window.removeEventListener("hashchange", openLinkedRoute);
+    }, [attempt, resource.slug, syncRoute]);
 
     function reload() {
         setStatus("loading");
@@ -124,7 +163,7 @@ export default function ResourceViewer({ resource }: { resource: MathResource })
                     ref={frame}
                     className="relative block w-full border-0"
                     style={{ height: height ?? 520 }}
-                    src={`/math-content/${resource.slug}/index.html`}
+                    src={`/math-content/${resource.slug}/index.html${topic ? `#/${topic}` : ""}`}
                     title={resource.title}
                     sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
                     referrerPolicy="no-referrer"

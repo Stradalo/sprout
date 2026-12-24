@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getMathResource } from "@/lib/math-resources";
-import MathResourcePage from "../../../MathResourcePage";
+import { getMathResource, materialGroups, mathMaterials, mathResourcePath } from "@/lib/math-resources";
+import ResourceViewer from "@/app/(dashboard)/ResourceViewer";
+import LessonView from "../../lesson-view";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,10 +17,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
 }
 
+function materialLink(index: number) {
+    const material = mathMaterials[index];
+    return material && { href: mathResourcePath(material.slug), title: material.title };
+}
+
 export default async function MaterialPage({ params }: Props) {
     const { slug } = await params;
-    const material = getMathResource(slug);
-    if (!material) notFound();
+    const resource = getMathResource(slug);
+    if (!resource) notFound();
 
-    return <MathResourcePage resource={material} />;
+    // The atlas is a reference book outside the sequence of lessons.
+    const position = mathMaterials.findIndex(material => material.slug === slug);
+    const group = materialGroups.find(({ id }) => id === mathMaterials[position]?.group);
+
+    return (
+        <LessonView
+            title={resource.title}
+            description={resource.description}
+            section={group?.title}
+            kinds={["material"]}
+            grades={resource.grades}
+            previous={position === -1 ? undefined : materialLink(position - 1)}
+            next={position === -1 ? undefined : materialLink(position + 1)}
+        >
+            <ResourceViewer key={resource.slug} resource={resource} syncRoute />
+        </LessonView>
+    );
 }

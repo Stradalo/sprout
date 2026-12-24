@@ -1,18 +1,23 @@
 "use client"
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import createFrontClient from "@/lib/supabase/client";
 import LessonContent from "@/app/(dashboard)/lessons/lesson-content";
 import { LESSON_IMAGE_ACCEPT, LESSON_IMAGE_BUCKET, LESSON_IMAGE_TYPES, MAX_LESSON_IMAGE_SIZE } from "@/lib/lessons";
 
-// Markdown editor for lesson content. Underneath it is still a plain
-// <textarea name="content">, so the server actions that create and update a
-// lesson need no changes.
-export default function ContentEditor({ defaultValue = "" }: { defaultValue?: string }) {
-    const [content, setContent] = useState(defaultValue)
-    const [preview, setPreview] = useState(false)
+// One text block of a lesson being edited: markdown on one side, the text exactly
+// as a student will see it on the other.
+export default function ContentEditor({ content, onChange, onUploadingChange }: {
+    content: string,
+    onChange: (content: string) => void,
+    onUploadingChange: (uploading: boolean) => void,
+}) {
     const [uploading, setUploading] = useState(false)
     const [message, setMessage] = useState("")
+
+    // An upload outlives the render that started it, and the writer keeps typing.
+    const latestContent = useRef(content)
+    useEffect(() => { latestContent.current = content }, [content])
 
     const textareaRef = useRef<HTMLTextAreaElement>(null)
     const fileRef = useRef<HTMLInputElement>(null)
@@ -48,10 +53,11 @@ export default function ContentEditor({ defaultValue = "" }: { defaultValue?: st
     }
 
     function insert(from: number, to: number, text: string, selectFrom: number, selectTo: number) {
-        const next = content.slice(0, from) + text + content.slice(to)
+        const current = latestContent.current
+        const next = current.slice(0, from) + text + current.slice(to)
 
-        setContent(next)
-        setPreview(false)
+        latestContent.current = next
+        onChange(next)
 
         // The state update repaints the textarea, so the caret is restored after it.
         requestAnimationFrame(() => {
@@ -64,6 +70,12 @@ export default function ContentEditor({ defaultValue = "" }: { defaultValue?: st
             textarea.focus()
             textarea.setSelectionRange(from + selectFrom, from + selectTo)
         })
+    }
+
+    function finishUpload(error = "") {
+        setUploading(false)
+        onUploadingChange(false)
+        setMessage(error)
     }
 
     async function uploadImage(event: React.ChangeEvent<HTMLInputElement>) {
@@ -86,14 +98,14 @@ export default function ContentEditor({ defaultValue = "" }: { defaultValue?: st
 
         setMessage("")
         setUploading(true)
+        onUploadingChange(true)
 
         const supabase = createFrontClient()
 
         const { data: { user } } = await supabase.auth.getUser()
 
         if (!user) {
-            setUploading(false)
-            return setMessage("Войдите заново, чтобы загрузить изображение")
+            return finishUpload("Войдите заново, чтобы загрузить изображение")
         }
 
         // Storage RLS lets only a teacher write here, and only into the folder
@@ -106,50 +118,31 @@ export default function ContentEditor({ defaultValue = "" }: { defaultValue?: st
 
         if (errorUpload) {
             console.error("lesson image upload failed:", errorUpload)
-            setUploading(false)
-            return setMessage("Не удалось загрузить изображение")
+            return finishUpload("Не удалось загрузить изображение")
         }
 
         const { data: { publicUrl } } = supabase.storage.from(LESSON_IMAGE_BUCKET).getPublicUrl(path)
 
         const textarea = textareaRef.current
-        const at = textarea?.selectionStart ?? content.length
+        const at = textarea?.selectionStart ?? latestContent.current.length
 
         insert(at, at, `\n![${file.name}](${publicUrl})\n`, 0, 0)
-        setUploading(false)
+        finishUpload()
     }
 
     return (
-        <div className="field">
-            <label className="label" htmlFor="content">Содержание</label>
-
-            <div className="flex flex-wrap items-center gap-2">
-                <button type="button" className="btn-ghost" onClick={() => wrap("**", "**", "текст")} title="Жирный">Ж</button>
-                <button type="button" className="btn-ghost" onClick={() => prefixLine("## ")} title="Заголовок">Заголовок</button>
-                <button type="button" className="btn-ghost" onClick={() => prefixLine("- ")} title="Список">Список</button>
-                <button type="button" className="btn-ghost" onClick={() => wrap("$", "$", "x^2")} title="Формула в строке">Формула</button>
-                <button type="button" className="btn-ghost" onClick={() => wrap("\n$$\n", "\n$$\n", "x^2 + y^2 = z^2")} title="Формула блоком">Формула блоком</button>
-                <button type="button" className="btn-ghost" onClick={() => fileRef.current?.click()} disabled={uploading}>
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-1">
+                <button type="button" className="btn-ghost px-3 font-bold" onClick={() => wrap("**", "**", "текст")} title="Жирный" aria-label="Жирный">Ж</button>
+                <button type="button" className="btn-ghost px-3" onClick={() => prefixLine("## ")}>Заголовок</button>
+                <button type="button" className="btn-ghost px-3" onClick={() => prefixLine("- ")}>Список</button>
+                <button type="button" className="btn-ghost px-3" onClick={() => prefixLine("> ")}>Выделение</button>
+                <button type="button" className="btn-ghost px-3" onClick={() => wrap("$", "$", "x^2")}>Формула</button>
+                <button type="button" className="btn-ghost px-3" onClick={() => wrap("\n$$\n", "\n$$\n", "x^2 + y^2 = z^2")}>Формула блоком</button>
+                <button type="button" className="btn-ghost px-3" onClick={() => fileRef.current?.click()} disabled={uploading}>
                     { uploading && <span className="spinner" /> }
                     { uploading ? "Загружаем…" : "Изображение" }
                 </button>
-
-                <span className="ml-auto flex items-center gap-2">
-                    <button
-                        type="button"
-                        className={preview ? "btn-ghost" : "btn-primary"}
-                        onClick={() => setPreview(false)}
-                    >
-                        Текст
-                    </button>
-                    <button
-                        type="button"
-                        className={preview ? "btn-primary" : "btn-ghost"}
-                        onClick={() => setPreview(true)}
-                    >
-                        Просмотр
-                    </button>
-                </span>
             </div>
 
             <input
@@ -160,36 +153,26 @@ export default function ContentEditor({ defaultValue = "" }: { defaultValue?: st
                 onChange={uploadImage}
             />
 
-            {/* The textarea stays mounted while previewing so the caret, the undo
-                history and the posted form value all survive the toggle. */}
-            <textarea
-                ref={textareaRef}
-                id="content"
-                name="content"
-                className={preview ? "hidden" : "input min-h-72 font-mono"}
-                placeholder="Напишите урок. Markdown и формулы LaTeX: $x^2$ в строке"
-                value={content}
-                onChange={event => setContent(event.target.value)}
-                rows={14}
-            />
-
-            { preview && (
-                <div className="card min-h-72">
+            <div className="grid gap-4 lg:grid-cols-2">
+                <textarea
+                    ref={textareaRef}
+                    aria-label="Текст блока"
+                    className="input field-sizing-content min-h-56 font-mono leading-relaxed"
+                    placeholder={"## О чём урок\n\nПишите здесь. Формулы: $x^2$"}
+                    value={content}
+                    onChange={event => onChange(event.target.value)}
+                    autoFocus
+                />
+                <div className="min-w-0 rounded-card border border-dashed border-border px-4 py-1">
                     { content.trim() === ""
-                        ? <p className="text-muted">Пока пусто</p>
+                        ? <p className="py-2 text-sm text-muted">Здесь сразу видно, как текст выглядит в уроке.</p>
                         : <LessonContent content={content} /> }
                 </div>
-            )}
+            </div>
 
             { message !== "" && (
-                <p className="form-error">{ message }</p>
+                <p className="form-error" role="alert">{ message }</p>
             )}
-
-            <p className="text-sm text-muted">
-                Markdown: ## заголовок, - список, **жирный**. Формулы LaTeX: $x^2$ в строке.
-                Чтобы формула встала по центру отдельным блоком, $$ должны стоять на своих строках —
-                это делает кнопка «Формула блоком».
-            </p>
         </div>
     )
 }

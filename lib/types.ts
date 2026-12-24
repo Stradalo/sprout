@@ -24,15 +24,7 @@ export type Module = {
 }
 
 export type LessonFormState = {
-    message: string,
-    values?: {
-        title?: string,
-        module_id?: string,
-        description?: string,
-        content?: string,
-        published?: boolean,
-        youtube_url?: string
-    }
+    message: string
 }
 
 export type ModuleFormState = {

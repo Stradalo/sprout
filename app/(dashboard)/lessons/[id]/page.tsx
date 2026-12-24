@@ -1,21 +1,39 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import createServerClient from "@/lib/supabase/server"
+import { lessonKinds, parseLessonBlocks } from "@/lib/lesson-blocks";
+import type { Lesson } from "@/lib/types";
 import CommentThread from "@/app/(dashboard)/comments/comment-thread";
-import LessonContent from "../lesson-content";
-import Link from "next/link";
+import { LessonBlockView } from "../lesson-blocks";
+import LessonView from "../lesson-view";
 
-export default async function Lesson({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params;
+type Props = { params: Promise<{ id: string }> };
 
+const getLesson = cache(async (id: string): Promise<Lesson | null> => {
     const supabase = await createServerClient()
 
-    const { data: lesson, error} = await supabase
+    const { data } = await supabase
         .from('lessons')
         .select('*')
         .eq('id', id)
         .eq('published', true)
-        .single();
+        .maybeSingle();
 
-    if (lesson === null || error) {
+    return data
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { id } = await params;
+    const lesson = await getLesson(id);
+
+    return { title: `${lesson?.title ?? "Урок не найден"} | Sprout` };
+}
+
+export default async function LessonPage({ params }: Props) {
+    const { id } = await params;
+    const lesson = await getLesson(id);
+
+    if (lesson === null) {
         return(
             <div className="empty-state">
                 <span className="empty-state-icon">🔍</span>
@@ -24,38 +42,31 @@ export default async function Lesson({ params }: { params: Promise<{ id: string 
         )
     }
 
+    const supabase = await createServerClient()
+    const siblingsQuery = supabase.from('lessons').select('id, title').eq('published', true)
+
+    const [{ data: siblings }, { data: currentModule }] = await Promise.all([
+        (lesson.module_id ? siblingsQuery.eq('module_id', lesson.module_id) : siblingsQuery.is('module_id', null)).order('created_at'),
+        lesson.module_id
+            ? supabase.from('modules').select('title').eq('id', lesson.module_id).maybeSingle()
+            : { data: null },
+    ]);
+
+    const links = (siblings ?? []).map(sibling => ({ id: sibling.id, href: `/lessons/${sibling.id}`, title: sibling.title }));
+    const position = links.findIndex(link => link.id === lesson.id);
+    const blocks = parseLessonBlocks(lesson.content, lesson.youtube_id);
+
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
-            <Link href="/lessons" className="text-sm text-muted hover:text-foreground hover:underline">← Все уроки</Link>
-            <div>
-                <h1 className="page-title">{ lesson.title }</h1>
-                <p className="mt-2 text-muted">{ lesson.description }</p>
-            </div>
-            {lesson.content && (
-                <div className="card">
-                    <LessonContent content={lesson.content} />
-                </div>
-            )}
-
-            {lesson.youtube_id && (
-                <section className="space-y-3" aria-labelledby="lesson-video">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 id="lesson-video" className="section-title">Видео к уроку</h2>
-                        <a className="text-sm text-muted underline hover:text-foreground"
-                            href={`https://www.youtube.com/watch?v=${encodeURIComponent(lesson.youtube_id)}`}
-                            target="_blank" rel="noopener noreferrer">
-                            Открыть на YouTube
-                        </a>
-                    </div>
-                    <div className="card overflow-hidden p-0">
-                        <iframe title={`Видео к уроку «${lesson.title}»`} className="block aspect-video w-full"
-                            src={`https://www.youtube.com/embed/${encodeURIComponent(lesson.youtube_id)}`}
-                            loading="lazy" allowFullScreen />
-                    </div>
-                </section>
-            )}
-
-            <CommentThread target={{ type: "lesson", id: lesson.id }} title="Вопросы к уроку" />
-        </div>
+        <LessonView
+            title={lesson.title}
+            description={lesson.description}
+            section={currentModule?.title}
+            kinds={lessonKinds(blocks)}
+            previous={links[position - 1]}
+            next={position === -1 ? undefined : links[position + 1]}
+            footer={<CommentThread target={{ type: "lesson", id: lesson.id }} title="Вопросы к уроку" />}
+        >
+            {blocks.map((block, index) => <LessonBlockView block={block} title={lesson.title} key={index} />)}
+        </LessonView>
     );
 }

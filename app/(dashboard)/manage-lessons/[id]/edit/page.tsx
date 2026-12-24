@@ -1,5 +1,5 @@
 import createServerClient from "@/lib/supabase/server"
-import UpdateLessonForm from "./update-lesson-form";
+import LessonEditor from "../../lesson-editor";
 import { redirect } from "next/navigation";
 
 export default async function EditLesson({ params }: { params: Promise<{ id: string }> }) {
@@ -27,9 +27,10 @@ export default async function EditLesson({ params }: { params: Promise<{ id: str
         .eq('id', id)
         .maybeSingle();
 
-     const { data: modules, error: moduleErrors } = await supabase
+    const { data: modules, error: moduleErrors } = await supabase
         .from('modules')
-        .select('*');
+        .select('id, title')
+        .order('sort_order');
 
     if (lesson === null || error || lesson.author_id !== user?.id || moduleErrors) {
         return(
@@ -40,12 +41,5 @@ export default async function EditLesson({ params }: { params: Promise<{ id: str
         )
     }
 
-    return (
-        <div className="max-w-lg space-y-6">
-            <h1 className="page-title">Изменение урока</h1>
-            <div className="card">
-                <UpdateLessonForm lesson={lesson} modules={modules}/>
-            </div>
-        </div>
-    );
+    return <LessonEditor lesson={lesson} modules={modules} />;
 }

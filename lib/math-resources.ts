@@ -9,7 +9,7 @@ export type MathResource = {
 export const formulaAtlas: MathResource = {
     slug: "atlas-formul",
     title: "Атлас формул",
-    description: "Интерактивная карта: формулы, теория и схемы по математике для 9–10 классов. Выберите раздел и откройте нужную тему.",
+    description: "Формулы, теория, схемы и примеры по математике для 9–10 классов. Найдите тему поиском или на карте.",
     grades: "9–10 классы",
     url: "https://mirrorsilence.github.io/atlas-formul/",
 };
@@ -103,6 +103,6 @@ export function getMathResource(slug: string) {
     return slug === formulaAtlas.slug ? formulaAtlas : mathMaterials.find(material => material.slug === slug);
 }
 
-export function mathResourcePath(slug: string) {
-    return `/lessons/materials/${slug}`;
+export function mathResourcePath(slug: string, topic?: string) {
+    return `/lessons/materials/${slug}${topic ? `#/${topic}` : ""}`;
 }

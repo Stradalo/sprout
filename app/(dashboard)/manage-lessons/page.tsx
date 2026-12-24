@@ -1,6 +1,7 @@
 import createServerClient from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { LessonForm } from "./lesson-form";
+import { lessonKinds, parseLessonBlocks } from "@/lib/lesson-blocks";
+import LessonKinds from "../lessons/lesson-kinds";
 import { deleteLesson } from "./action";
 import Link from "next/link";
 import SubmitButton from "@/app/(dashboard)/SubmitButton";
@@ -23,27 +24,28 @@ export default async function ManageLessons() {
         return redirect('/')
     }
 
-    const { data: lessons, error: lessonErrors } = await supabase
+    const { data: lessons, error } = await supabase
         .from('lessons')
         .select('*')
         .eq('author_id', user?.id)
         .order('created_at', { ascending: true })
 
-    const { data: modules, error: moduleErrors } = await supabase
-        .from('modules')
-        .select('*');
-
-    if (lessonErrors || moduleErrors) {
+    if (error) {
         return (
             <div className="empty-state">
                 <span className="empty-state-icon">⚠️</span>
-                <p className="empty-state-title">{ lessonErrors?.message ?? moduleErrors?.message }</p>
+                <p className="empty-state-title">Не удалось загрузить уроки</p>
             </div>
         )
     }
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="page-title">Мои уроки</h1>
+                <Link className="btn-primary" href="/manage-lessons/new">Новый урок<LinkPending /></Link>
+            </div>
+
             {lessons.length === 0 ? (
                 <div className="empty-state">
                     <span className="empty-state-icon">📖</span>
@@ -59,8 +61,12 @@ export default async function ManageLessons() {
                                     <LinkPending />
                                 </Link>
                                 <span className={l.published ? "badge-success" : "badge-muted"}>
-                                    { l.published ? "Опубликован" : "Не опубликован" }
+                                    { l.published ? "Опубликован" : "Черновик" }
                                 </span>
+                            </div>
+                            <p className="text-sm text-muted">{ l.description }</p>
+                            <div className="flex flex-wrap gap-2">
+                                <LessonKinds kinds={lessonKinds(parseLessonBlocks(l.content, l.youtube_id))} />
                             </div>
                             <div className="flex items-center gap-2">
                                 <Link className="btn-ghost" href={`/manage-lessons/${l.id}/edit`}>Изменить урок</Link>
@@ -77,11 +83,6 @@ export default async function ManageLessons() {
                     )}
                 </ul>
             )}
-
-            <div className="card">
-                <h2 className="section-title mb-4">Новый урок</h2>
-                <LessonForm modules={modules}/>
-            </div>
         </div>
     );
 }

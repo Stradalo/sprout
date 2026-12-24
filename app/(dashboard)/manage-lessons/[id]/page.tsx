@@ -1,5 +1,8 @@
 import createServerClient from "@/lib/supabase/server"
-import LessonContent from "@/app/(dashboard)/lessons/lesson-content";
+import { lessonKinds, parseLessonBlocks } from "@/lib/lesson-blocks";
+import { LessonBlockView } from "@/app/(dashboard)/lessons/lesson-blocks";
+import LessonView from "@/app/(dashboard)/lessons/lesson-view";
+import Link from "next/link";
 
 export default async function Lesson({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -21,26 +24,17 @@ export default async function Lesson({ params }: { params: Promise<{ id: string 
         )
     }
 
+    const blocks = parseLessonBlocks(lesson.content, lesson.youtube_id);
+
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="page-title">{ lesson.title }</h1>
-                <p className="mt-2 text-muted">{ lesson.description }</p>
-            </div>
-            {lesson.content && (
-                <div className="card">
-                    <LessonContent content={lesson.content} />
-                </div>
-            )}
-            {lesson.youtube_id && (
-                <div className="card overflow-hidden p-0">
-                    <iframe
-                        title={ lesson.title }
-                        className="aspect-video w-full"
-                        src={`https://www.youtube.com/embed/${lesson.youtube_id}`}
-                    />
-                </div>
-            )}
-        </div>
+        <LessonView
+            title={lesson.title}
+            description={lesson.description}
+            kinds={lessonKinds(blocks)}
+            back={{ href: "/manage-lessons", title: "Мои уроки" }}
+            footer={<Link className="btn-primary" href={`/manage-lessons/${lesson.id}/edit`}>Изменить урок</Link>}
+        >
+            {blocks.map((block, index) => <LessonBlockView block={block} title={lesson.title} key={index} />)}
+        </LessonView>
     );
 }
