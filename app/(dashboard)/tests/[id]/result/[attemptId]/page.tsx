@@ -2,6 +2,7 @@ import createServerClient from "@/lib/supabase/server"
 import Link from "next/link";
 import CommentThread from "@/app/(dashboard)/comments/comment-thread";
 import { redirect } from "next/navigation";
+import { getMathResource, mathResourcePath } from "@/lib/math-resources";
 
 export default async function AttemptResult({ params }: { params: Promise<{ id: string, attemptId: string }> }) {
     const { id, attemptId } = await params;
@@ -34,7 +35,7 @@ export default async function AttemptResult({ params }: { params: Promise<{ id: 
 
     const { data: test } = await supabase
         .from('tests')
-        .select('title')
+        .select('*')
         .eq('id', id)
         .maybeSingle()
 
@@ -60,6 +61,7 @@ export default async function AttemptResult({ params }: { params: Promise<{ id: 
         correctness.set(answer.question_id, answer.is_correct)
     }
 
+    const lesson = getMathResource(test?.material_slug ?? "")
     const percent = attempt.total === 0 ? 0 : Math.round((attempt.score / attempt.total) * 100)
 
     return (
@@ -86,7 +88,8 @@ export default async function AttemptResult({ params }: { params: Promise<{ id: 
 
             <CommentThread target={{ type: "attempt", id: attempt.id }} title="Обсуждение работы" />
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+                {lesson && <Link href={mathResourcePath(lesson.slug)} className="btn-ghost">Повторить занятие</Link>}
                 <Link href="/tests" className="btn-ghost">К списку тестов</Link>
                 <Link href={`/tests/${id}`} className="btn-ghost">Пройти ещё раз</Link>
             </div>

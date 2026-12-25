@@ -51,6 +51,8 @@ export type Test = {
     author_id: string | null,
     created_at: string | null,
     published: boolean,
+    // Slug of the built-in lesson the test belongs to.
+    material_slug?: string | null,
 }
 
 export type Question = {

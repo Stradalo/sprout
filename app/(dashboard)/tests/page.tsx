@@ -16,10 +16,11 @@ export default async function Tests() {
         .from('tests')
         .select('*')
         .eq("published", true)
+        .order("title")
 
     if (errorTests) {
         console.error("Test: ", errorTests?.message)
-        return <div>Не удалось загрузить тетсы</div>;
+        return <div>Не удалось загрузить тесты</div>;
     }
 
     return (

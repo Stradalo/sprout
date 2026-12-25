@@ -1,5 +1,7 @@
 import createServerClient from "@/lib/supabase/server"
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getMathResource, mathResourcePath } from "@/lib/math-resources";
 import TakeTestForm from "./take-test-form";
 import CommentThread from "@/app/(dashboard)/comments/comment-thread";
 
@@ -42,6 +44,7 @@ export default async function TakeTest({ params }: { params: Promise<{ id: strin
         return <p className="form-error">Во время загрузки вопросов возникла ошибка</p>
     }
 
+    const lesson = getMathResource(test.material_slug ?? "")
     const questionIds = questions?.map(q => q.id) ?? []
 
     const { data: profile } = await supabase
@@ -78,6 +81,11 @@ export default async function TakeTest({ params }: { params: Promise<{ id: strin
             <div className="card space-y-2">
                 <h1 className="page-title">{ test.title }</h1>
                 <p className="text-muted">{ test.description }</p>
+                {lesson && (
+                    <Link href={mathResourcePath(lesson.slug)} className="inline-block text-sm text-muted hover:text-foreground hover:underline">
+                        ← К занятию «{ lesson.title }»
+                    </Link>
+                )}
             </div>
 
             {questions === null || questions.length === 0 ? (

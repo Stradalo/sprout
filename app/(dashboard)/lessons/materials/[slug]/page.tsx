@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getMathResource, materialGroups, mathMaterials, mathResourcePath } from "@/lib/math-resources";
 import ResourceViewer from "@/app/(dashboard)/ResourceViewer";
+import LessonTests, { LessonTestsLink } from "../../lesson-tests";
 import LessonView from "../../lesson-view";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -38,10 +40,14 @@ export default async function MaterialPage({ params }: Props) {
             section={group?.title}
             kinds={["material"]}
             grades={resource.grades}
+            badge={<Suspense><LessonTestsLink slug={resource.slug} /></Suspense>}
             previous={position === -1 ? undefined : materialLink(position - 1)}
             next={position === -1 ? undefined : materialLink(position + 1)}
         >
             <ResourceViewer key={resource.slug} resource={resource} syncRoute />
+            <Suspense>
+                <LessonTests slug={resource.slug} />
+            </Suspense>
         </LessonView>
     );
 }

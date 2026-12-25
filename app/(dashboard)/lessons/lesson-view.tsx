@@ -10,6 +10,7 @@ type Props = {
     section?: string | null,
     kinds: LessonKind[],
     grades?: string,
+    badge?: React.ReactNode,
     back?: LessonLink | null,
     previous?: LessonLink,
     next?: LessonLink,
@@ -20,7 +21,7 @@ type Props = {
 // Shared frame of every lesson: a teacher's lesson and a built-in interactive
 // one differ only in the blocks passed as children.
 export default function LessonView({
-    title, description, section, kinds, grades, children, footer, previous, next,
+    title, description, section, kinds, grades, badge, children, footer, previous, next,
     back = { href: "/lessons", title: "Все уроки" },
 }: Props) {
     // A lone interactive is a full-width workspace, reading needs a narrower column.
@@ -38,6 +39,7 @@ export default function LessonView({
                 <div className="flex flex-wrap gap-2">
                     <LessonKinds kinds={kinds} />
                     {grades && <span className="badge-muted">{grades}</span>}
+                    {badge}
                 </div>
             </header>
 
