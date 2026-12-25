@@ -2,7 +2,6 @@
    here: each section of the atlas has its own on the map, cards and topics. */
 :root {
   --hue: var(--sprout-accent);
-  --sea: light-dark(#eef4f1, #101714);
   --gold: light-dark(#a86a10, #e9bd74);
   --blue: light-dark(#17768a, #91c6ca);
   --violet: light-dark(#7650b8, #c4b0e9);
@@ -32,37 +31,48 @@ main { padding: 2px; }
 .chip:hover { color: var(--hue); background: color-mix(in srgb, var(--hue) 10%, transparent); }
 [data-study] .chip[aria-current="true"] { color: var(--hue); background: color-mix(in srgb, var(--hue) 15%, transparent); font-weight: 600; }
 
-/* Map */
-.map { position: relative; height: clamp(330px, 44vw, 520px); margin-top: 14px; overflow: hidden; border: 1px solid var(--sprout-line); border-radius: var(--sprout-radius); background: var(--sea); }
-#chart { display: block; width: 100%; height: 100%; }
-#chart path, #chart polyline { vector-effect: non-scaling-stroke; }
-.grid-line { fill: none; stroke: var(--sprout-ink); stroke-opacity: .06; stroke-width: 1; }
-.island { cursor: pointer; transition: opacity .25s; }
-.island.active { cursor: default; }
-.island.dimmed { opacity: .3; }
-.zoomed .island.dimmed { opacity: .16; }
-.land { fill: color-mix(in srgb, var(--hue) 17%, var(--sprout-surface)); stroke: var(--hue); stroke-width: 1.6; transition: fill .2s; }
-.island:not(.active):hover .land { fill: color-mix(in srgb, var(--hue) 28%, var(--sprout-surface)); }
-.shelf { fill: none; stroke: var(--hue); stroke-opacity: .13; stroke-width: 14; stroke-linejoin: round; }
-.shelf.far { stroke-opacity: .07; stroke-width: 32; }
-.motif { fill: none; stroke: var(--hue); stroke-opacity: .3; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
-.trail { display: none; fill: none; stroke: var(--hue); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; stroke-opacity: .8; }
-.active .trail { display: block; }
-.active .motif { stroke-opacity: .1; }
-#markers { position: absolute; inset: 0; pointer-events: none; }
-.marker, .pin { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; }
-.marker { display: grid; justify-items: center; padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--hue) 45%, transparent); border-radius: 999px; background: var(--sprout-surface); line-height: 1.25; white-space: nowrap; transition: opacity .25s; }
-.marker strong { font-size: 15px; font-weight: 650; }
-.marker small { color: var(--sprout-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.marker:hover { border-color: var(--hue); }
-.marker.dimmed { opacity: .4; }
-.pin { display: grid; justify-items: center; gap: 3px; width: 132px; text-align: center; font-size: 13px; line-height: 1.2; }
-.pin b { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--hue); border-radius: 50%; background: var(--sprout-surface); color: var(--hue); font-size: 13px; font-variant-numeric: tabular-nums; }
-.pin span { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--sprout-surface) 88%, transparent); }
-.pin:hover, .pin:focus-visible { z-index: 1; }
-.pin:hover b, .pin.learned b { background: var(--hue); color: var(--sprout-surface); }
-.map-back { position: absolute; top: 12px; left: 12px; padding: 7px 12px; border: 1px solid var(--sprout-line); border-radius: var(--sprout-radius); background: var(--sprout-surface); font-size: 14px; }
-.map-back:hover { border-color: var(--sprout-accent); }
+/* Map: a dark chart in both themes, so it brings its own dark tokens. */
+.map {
+  --plate: #131b19;
+  --chart-ink: #f6efdc;
+  --brass: #f2d289;
+  position: relative; height: clamp(300px, 56vw, 680px); margin-top: 14px; overflow: clip; user-select: none;
+  color-scheme: dark; color: var(--chart-ink); background: #16201f; border: 1px solid #46503f; border-radius: 6px;
+}
+.map canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+/* Once the reader moves the map by hand, a finger moves it in every direction. */
+.map.free canvas { touch-action: none; }
+.map.dragging canvas { cursor: grabbing; }
+.map::after { content: ""; position: absolute; inset: 5px; border: 1px solid #cbb67a40; pointer-events: none; }
+.markers { position: absolute; inset: 0; pointer-events: none; }
+.marker, .pin { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; transition: opacity .25s; }
+.map:not(.near) .pin, .map.near .marker, .outside { visibility: hidden; }
+.dragging :is(.marker, .pin) * { pointer-events: none; }
+/* The diamond stands exactly on the summit, the name hangs below it. */
+.markers b { position: absolute; top: -15px; left: -15px; display: grid; place-items: center; width: 30px; height: 30px; rotate: 45deg; border: 1.5px solid var(--hue); background: var(--plate); box-shadow: 0 0 0 4px #0f171470, 0 3px 10px #0008; color: var(--hue); pointer-events: auto; transition: background .15s, color .15s; }
+.markers i { display: grid; place-items: center; rotate: -45deg; font: 700 13px/1 var(--sprout-font); font-variant-numeric: tabular-nums; }
+.markers svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.markers span { position: absolute; top: 25px; left: 0; translate: -50%; width: max-content; padding: 3px 9px; border-radius: 3px; background: color-mix(in srgb, var(--plate) 90%, transparent); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; pointer-events: auto; }
+.markers small { margin-left: 3px; color: #c6bfa9; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.pin b { top: -12px; left: -12px; width: 24px; height: 24px; }
+.pin i { font-size: 12px; }
+.pin span { top: 19px; max-width: 138px; padding: 2px 7px; font-size: 13px; font-weight: 500; line-height: 1.2; }
+.markers :is(a:hover, a:focus-visible, .learned) b { border-color: var(--brass); background: var(--brass); color: var(--plate); }
+.markers a:is(:hover, :focus-visible) { z-index: 1; outline: none; }
+.markers a:focus-visible span { outline: 2px solid var(--brass); outline-offset: 2px; }
+.markers .dimmed { opacity: .38; }
+.inside .pin.dimmed { visibility: hidden; }
+.rose { position: absolute; top: 14px; right: 14px; width: 62px; pointer-events: none; }
+.rose path { fill: var(--plate); stroke: #d8bf82; stroke-width: 1.4; stroke-linejoin: round; }
+.rose .cut { fill: #d8bf82; stroke: none; }
+.rose text { fill: #e6d6a8; font: italic 14px Georgia, serif; text-anchor: middle; }
+.zoom { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 5px; }
+[data-study] .zoom button, .map-back { border: 1px solid #5b6350; border-radius: 4px; background: var(--plate); color: var(--chart-ink); }
+[data-study] .zoom button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; font-size: 20px; line-height: 1; cursor: pointer; }
+[data-study] .zoom button:disabled { color: #767d70; cursor: default; }
+[data-study] .zoom svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.map-back { position: absolute; top: 16px; left: 16px; padding: 8px 13px; font-size: 14px; }
+[data-study] .zoom button:not(:disabled):hover, .map-back:hover { border-color: var(--brass); color: var(--brass); }
 
 /* Cards */
 .found { margin-top: 14px; color: var(--sprout-muted); font-size: 15px; }
@@ -154,12 +164,17 @@ main { padding: 2px; }
 
 @media (max-width: 640px) {
   .tools input[type="search"] { flex-basis: 100%; font-size: 16px; }
-  .marker { padding: 3px 8px; }
-  .marker strong { font-size: 11px; }
+  .markers b { top: -10px; left: -10px; width: 20px; height: 20px; box-shadow: 0 0 0 2px #0f171470; }
+  .markers svg { width: 12px; height: 12px; }
+  .markers span { top: 15px; padding: 1px 5px; font-size: 11px; }
   .marker small { display: none; }
+  .map-back { top: 10px; left: 10px; padding: 6px 10px; font-size: 13px; }
+  .zoom { top: 10px; right: 58px; bottom: auto; }
+  [data-study] .zoom button { width: 34px; height: 34px; }
+  .rose { width: 40px; top: 10px; right: 10px; }
   /* No room for names: the numbers match the cards right below. */
-  .pin { width: auto; padding: 6px; }
-  .pin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pin b { top: -13px; left: -13px; width: 26px; height: 26px; }
+  .pin span { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
