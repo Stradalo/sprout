@@ -1,5 +1,6 @@
 "use server"
 
+import { requireUser } from "@/lib/auth"
 import createServerClient from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
@@ -8,11 +9,7 @@ import { ModuleFormState } from "@/lib/types"
 export async function createModule(prevState: ModuleFormState, formData: FormData): Promise<ModuleFormState> {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    await requireUser()
 
     const raw_sort_order = formData.get("sort_order") as string ?? "" 
 
@@ -37,17 +34,14 @@ export async function createModule(prevState: ModuleFormState, formData: FormDat
     }
 
     revalidatePath('/manage-modules')
+    revalidatePath('/lessons')
     return redirect('/manage-modules')
 }
 
 export async function deleteModule(formData: FormData) {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    await requireUser()
 
     const id = formData.get("id")
 
@@ -61,17 +55,14 @@ export async function deleteModule(formData: FormData) {
     }
 
     revalidatePath('/manage-modules')
+    revalidatePath('/lessons')
     return redirect('/manage-modules')
 }
 
 export async function updateModule(prevState: ModuleFormState, formData: FormData): Promise<ModuleFormState> {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    await requireUser()
 
     const id = formData.get("id") 
 
@@ -100,5 +91,6 @@ export async function updateModule(prevState: ModuleFormState, formData: FormDat
     }
 
     revalidatePath('/manage-modules')
+    revalidatePath('/lessons')
     return redirect('/manage-modules')
 }

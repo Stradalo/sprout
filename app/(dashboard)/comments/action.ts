@@ -1,9 +1,9 @@
 "use server"
 
 import { CommentFormState, CommentTarget } from "@/lib/types";
+import { requireUser } from "@/lib/auth";
 import createServerClient from "@/lib/supabase/server"
 import createAdminClient from "@/lib/supabase/admin"
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ALLOWED_FILE_TYPES, COMMENT_BUCKET, MAX_BODY_LENGTH, MAX_FILE_SIZE } from "@/lib/comments";
 
@@ -11,6 +11,12 @@ const TARGET_COLUMNS = {
     lesson: "lesson_id",
     test: "test_id",
     attempt: "attempt_id",
+} as const
+
+const TARGET_PAGES = {
+    lesson: "/(dashboard)/lessons/[id]",
+    test: "/(dashboard)/tests/[id]",
+    attempt: "/(dashboard)/tests/[id]/result/[attemptId]",
 } as const
 
 function readTarget(formData: FormData): CommentTarget | null {
@@ -24,40 +30,10 @@ function readTarget(formData: FormData): CommentTarget | null {
     return { type, id }
 }
 
-// The page to revalidate is derived from the target rather than taken from the
-// form, so a client cannot ask us to revalidate an arbitrary route.
-async function pathOf(target: CommentTarget) {
-    if (target.type === "lesson") {
-        return `/lessons/${target.id}`
-    }
-
-    if (target.type === "test") {
-        return `/tests/${target.id}`
-    }
-
-    const supabase = await createServerClient()
-
-    const { data: attempt } = await supabase
-        .from('attempts')
-        .select('test_id')
-        .eq('id', target.id)
-        .maybeSingle()
-
-    if (attempt === null) {
-        return null
-    }
-
-    return `/tests/${attempt.test_id}/result/${target.id}`
-}
-
 export async function createComment(prevState: CommentFormState, formData: FormData): Promise<CommentFormState> {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    const user = await requireUser()
 
     const target = readTarget(formData)
 
@@ -121,11 +97,7 @@ export async function createComment(prevState: CommentFormState, formData: FormD
         return { message: "Не удалось отправить комментарий" }
     }
 
-    const path = await pathOf(target)
-
-    if (path !== null) {
-        revalidatePath(path)
-    }
+    revalidatePath(TARGET_PAGES[target.type], 'page')
 
     return { message: "", success: true }
 }
@@ -133,11 +105,7 @@ export async function createComment(prevState: CommentFormState, formData: FormD
 export async function deleteComment(formData: FormData) {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    await requireUser()
 
     const target = readTarget(formData)
     const id = formData.get("id") as string | null
@@ -180,9 +148,5 @@ export async function deleteComment(formData: FormData) {
         }
     }
 
-    const path = await pathOf(target)
-
-    if (path !== null) {
-        revalidatePath(path)
-    }
+    revalidatePath(TARGET_PAGES[target.type], 'page')
 }

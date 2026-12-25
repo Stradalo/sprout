@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // A page visited moments ago opens instantly. Every action that changes data
+    // calls revalidatePath, which drops this cache.
+    staleTimes: { dynamic: 30 },
+  },
   async redirects() {
     return [
       { source: "/atlas", destination: "/lessons/materials/atlas-formul", permanent: true },

@@ -1,69 +1,74 @@
-import createServerClient from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
+import type { Metadata } from "next";
 import Link from "next/link";
-import TestForm from "./test-form";
+import { requireTeacher, requireUser } from "@/lib/auth";
+import { countLabel } from "@/lib/results";
+import createServerClient from "@/lib/supabase/server"
+import type { Test } from "@/lib/types";
+import { setTestPublished } from "./action";
 import LinkPending from "@/app/(dashboard)/LinkPending";
+import SubmitButton from "@/app/(dashboard)/SubmitButton";
+
+export const metadata: Metadata = { title: "Мои тесты | Sprout" };
 
 export default async function ManageTests() {
-    const supabase = await createServerClient()
+    const [user, supabase] = await Promise.all([requireUser(), createServerClient()])
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const [, { data: tests, error }] = await Promise.all([
+        requireTeacher(),
+        supabase
+            .from('tests')
+            .select('*, questions(count)')
+            .eq("author_id", user.id)
+            // Drafts first: they are what is still being worked on.
+            .order('published')
+            .order('title')
+            .returns<(Test & { questions: { count: number }[] })[]>(),
+    ])
 
-    if (!user) {
-        return redirect('/')
-    }
-
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .maybeSingle()
-
-    const role = profile?.role ?? 'student'
-
-    if (role !== 'teacher') {
-        return redirect('/')
-    }
-
-    const { data: tests, error: errorTests } = await supabase
-        .from('tests')
-        .select('*')
-        .eq("author_id", user.id)
-
-    if (errorTests || tests === null) {
-        console.error("Test: ", errorTests?.message)
-        return <div>Не удалось загрузить тесты</div>;
+    if (error) {
+        console.error("Tests failed:", error.message)
+        return <p className="form-error">Не удалось загрузить тесты. Обновите страницу.</p>;
     }
 
     return (
-        <div className="space-y-8">
+        <div className="mx-auto max-w-5xl space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="page-title">Мои тесты</h1>
+                <Link className="btn-primary" href="/manage-tests/new">Новый тест</Link>
+            </div>
+
             {tests.length === 0 ? (
                 <div className="empty-state">
                     <span className="empty-state-icon">🧪</span>
                     <p className="empty-state-title">Вы пока не создавали тесты</p>
                 </div>
             ) : (
-                <ul className="space-y-3">
+                <ul className="space-y-2">
                     {tests.map(t =>
-                        <li className="card space-y-3" key={ t.id }>
-                            <div className="flex items-center justify-between gap-4">
+                        <li className="card flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" key={ t.id }>
+                            <div className="min-w-0 space-y-0.5">
                                 <Link href={`/manage-tests/${t.id}`} className="inline-flex items-center gap-2 font-medium text-foreground hover:text-brand-700">
                                     { t.title }
                                     <LinkPending />
                                 </Link>
+                                <p className="text-sm text-muted">{ countLabel(t.questions[0]?.count ?? 0, ["вопрос", "вопроса", "вопросов"]) }</p>
+                            </div>
+                            <div className="flex items-center gap-2">
                                 <span className={t.published ? "badge-success" : "badge-muted"}>
-                                    { t.published ? "Опубликован" : "Не опубликован" }
+                                    { t.published ? "Опубликован" : "Черновик" }
                                 </span>
+                                <form action={setTestPublished}>
+                                    <input type="hidden" value={t.id} name="id" />
+                                    <input type="hidden" value={String(!t.published)} name="published" />
+                                    <SubmitButton className="btn-ghost" pendingLabel="Сохраняем…">
+                                        { t.published ? "Снять с публикации" : "Опубликовать" }
+                                    </SubmitButton>
+                                </form>
                             </div>
                         </li>
                     )}
                 </ul>
             )}
-
-            <div className="card">
-                <h2 className="section-title mb-4">Новый тест</h2>
-                <TestForm />
-            </div>
         </div>
     );
 }

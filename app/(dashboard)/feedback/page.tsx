@@ -1,34 +1,22 @@
 import createServerClient from "@/lib/supabase/server"
 import createAdminClient from "@/lib/supabase/admin"
-import { redirect } from "next/navigation";
+import { getRole, requireUser } from "@/lib/auth";
 import { deleteFeedback } from "./action";
 import FeedbackForm from "./feedback-form";
+import LocalTime from "@/app/(dashboard)/LocalTime";
 import SubmitButton from "@/app/(dashboard)/SubmitButton";
 
 export default async function Feedback() {
-    const supabase = await createServerClient()
+    const [user, supabase] = await Promise.all([requireUser(), createServerClient()])
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const [role, { data: feedback, error: errorFeedback }] = await Promise.all([
+        getRole(),
+        // RLS decides the scope: a student sees only their own rows, a teacher
+        // sees everyone's. The query is the same either way.
+        supabase.from('feedback').select('*').order('created_at', { ascending: false }),
+    ])
 
-    if (!user) {
-        return redirect('/')
-    }
-
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .maybeSingle()
-
-    const role = profile?.role ?? 'student'
     const isTeacher = role === 'teacher'
-
-    // RLS decides the scope: a student sees only their own rows, a teacher
-    // sees everyone's. The query is the same either way.
-    const { data: feedback, error: errorFeedback } = await supabase
-        .from('feedback')
-        .select('*')
-        .order('created_at', { ascending: false })
 
     if (errorFeedback) {
         console.error("Feedback failed:", errorFeedback)
@@ -55,7 +43,7 @@ export default async function Feedback() {
     }
 
     return (
-        <div className="space-y-8">
+        <div className="mx-auto max-w-3xl space-y-8">
             <div className="card space-y-4">
                 <h1 className="page-title">Обратная связь</h1>
                 <p className="text-muted">
@@ -84,13 +72,13 @@ export default async function Feedback() {
                                 <div className="flex items-center justify-between gap-4">
                                     <p className="text-sm text-muted">
                                         { isTeacher && (emails.get(f.author_id) ?? f.author_id) }
-                                        { isTeacher && " · " }
-                                        { new Date(f.created_at).toLocaleString('ru-RU') }
+                                        { isTeacher && ", " }
+                                        <LocalTime value={f.created_at} />
                                     </p>
                                     { f.author_id === user.id && (
                                         <form action={deleteFeedback}>
                                             <input type="hidden" value={f.id} name="id" />
-                                            <SubmitButton className="btn-danger" pendingLabel="Удаляем…">Удалить</SubmitButton>
+                                            <SubmitButton className="btn-ghost hover:text-danger-600" pendingLabel="Удаляем…" confirm="Удалить отзыв?">Удалить</SubmitButton>
                                         </form>
                                     )}
                                 </div>

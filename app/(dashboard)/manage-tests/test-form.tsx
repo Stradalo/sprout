@@ -14,7 +14,7 @@ export default function TestForm() {
                 <input
                     id="title"
                     className="input"
-                    placeholder="Напишите имя теста"
+                    placeholder="Напишите название теста"
                     type="text"
                     defaultValue={state.values?.title}
                     name="title"
@@ -31,16 +31,6 @@ export default function TestForm() {
                     type="text"
                     name="description"
                 />
-            </div>
-            <div className="flex items-center gap-2">
-                <input
-                    className="checkbox"
-                    type="checkbox"
-                    defaultChecked={state.values?.published}
-                    id="published"
-                    name="published"
-                />
-                <label className="label" htmlFor="published">Опубликовать?</label>
             </div>
             { state.message && (
                 <p className="form-error"> { state.message } </p>

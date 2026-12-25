@@ -1,8 +1,8 @@
 "use server"
 
 import { FeedbackFormState } from "@/lib/types";
+import { requireUser } from "@/lib/auth";
 import createServerClient from "@/lib/supabase/server"
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 const MAX_LENGTH = 2000
@@ -10,11 +10,7 @@ const MAX_LENGTH = 2000
 export async function createFeedback(prevState: FeedbackFormState, formData: FormData): Promise<FeedbackFormState> {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    const user = await requireUser()
 
     const body = (formData.get("body") as string | null)?.trim() ?? ""
 
@@ -46,11 +42,7 @@ export async function createFeedback(prevState: FeedbackFormState, formData: For
 export async function deleteFeedback(formData: FormData) {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    const user = await requireUser()
 
     const id = formData.get("id") as string | null
 

@@ -1,5 +1,5 @@
 import createServerClient from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
+import { requireTeacher } from "@/lib/auth";
 import { ModuleForm } from "./module-form";
 import { deleteModule } from "./action";
 import Link from "next/link";
@@ -8,24 +8,10 @@ import SubmitButton from "@/app/(dashboard)/SubmitButton";
 export default async function ManageModules() {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user?.id)
-        .maybeSingle()
-
-    const role = profile?.role ?? 'student'
-
-    if (role !== 'teacher') {
-        return redirect('/')
-    }
-
-    const { data: modules, error: moduleErrors } = await supabase
-        .from('modules')
-        .select('*')
-        .order('sort_order', { ascending: true });
+    const [, { data: modules, error: moduleErrors }] = await Promise.all([
+        requireTeacher(),
+        supabase.from('modules').select('*').order('sort_order', { ascending: true }),
+    ])
 
     if (moduleErrors) {
         return (
@@ -37,7 +23,12 @@ export default async function ManageModules() {
     }
 
     return (
-        <div className="space-y-8">
+        <div className="mx-auto max-w-3xl space-y-8">
+            <div className="space-y-1">
+                <h1 className="page-title">Модули</h1>
+                <p className="text-sm text-muted">Разделы, по которым ваши уроки разложены в списке «Уроки».</p>
+            </div>
+
             {modules.length === 0 ? (
                 <div className="empty-state">
                     <span className="empty-state-icon">📚</span>
@@ -49,14 +40,14 @@ export default async function ManageModules() {
                         <li className="card flex items-center justify-between gap-4" key={m.id}>
                             <span className="font-medium text-foreground">{ m.title }</span>
                             <div className="flex items-center gap-2">
-                                <Link className="btn-ghost" href={`/manage-modules/${m.id}/edit`}>Изменить модуль</Link>
+                                <Link className="btn-ghost" href={`/manage-modules/${m.id}/edit`}>Изменить</Link>
                                 <form action={deleteModule}>
                                     <input
                                         type="hidden"
                                         value={m.id}
                                         name="id"
                                     />
-                                    <SubmitButton className="btn-danger" pendingLabel="Удаляем…">Удалить модуль</SubmitButton>
+                                    <SubmitButton className="btn-ghost hover:text-danger-600" pendingLabel="Удаляем…" confirm={`Удалить модуль «${m.title}»? Уроки останутся, но уже без модуля.`}>Удалить</SubmitButton>
                                 </form>
                             </div>
                         </li>

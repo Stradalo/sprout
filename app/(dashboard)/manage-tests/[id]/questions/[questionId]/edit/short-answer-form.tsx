@@ -26,6 +26,7 @@ export default function ShortAnswerForm({ questionId, shortAnswer }: { questionI
                 />
                 <SubmitButton className="btn-primary" pendingLabel="Сохраняем…">Сохранить</SubmitButton>
             </div>
+            { state.success && <p className="form-notice" role="status">Сохранено</p> }
             { state.message && (
                 <p className="form-error"> { state.message } </p>
             )}

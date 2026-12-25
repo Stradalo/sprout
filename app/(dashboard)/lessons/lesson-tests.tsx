@@ -1,5 +1,7 @@
 import { cache } from "react";
 import Link from "next/link";
+import { getUser } from "@/lib/auth";
+import { bestResults, scoreBadge } from "@/lib/results";
 import createServerClient from "@/lib/supabase/server";
 import LinkPending from "@/app/(dashboard)/LinkPending";
 
@@ -27,24 +29,16 @@ export async function LessonTestsLink({ slug }: { slug: string }) {
 
 // Published tests of a built-in lesson, with the reader's best result on each.
 export default async function LessonTests({ slug }: { slug: string }) {
-    const tests = await getTests(slug);
+    const [user, supabase] = await Promise.all([getUser(), createServerClient()]);
+    const [tests, { data: attempts }] = await Promise.all([
+        getTests(slug),
+        user
+            ? supabase.from("attempts").select("test_id, score, total").eq("student_id", user.id)
+            : { data: null },
+    ]);
     if (!tests.length) return null;
 
-    const supabase = await createServerClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: attempts } = user
-        ? await supabase
-            .from("attempts")
-            .select("test_id, score, total")
-            .eq("student_id", user.id)
-            .in("test_id", tests.map(test => test.id))
-        : { data: null };
-
-    const best = new Map<string, number>();
-    for (const { test_id, score, total } of attempts ?? []) {
-        const percent = total ? Math.round(score / total * 100) : 0;
-        best.set(test_id, Math.max(percent, best.get(test_id) ?? 0));
-    }
+    const best = bestResults(attempts ?? []);
 
     return (
         <section aria-labelledby="lesson-tests-title" className="scroll-mt-20 space-y-3" id="lesson-tests">
@@ -59,7 +53,7 @@ export default async function LessonTests({ slug }: { slug: string }) {
                             </span>
                             <span className="flex shrink-0 items-center gap-2">
                                 <LinkPending />
-                                {best.has(test.id) && <span className="badge-success">Лучший: {best.get(test.id)}%</span>}
+                                {best.has(test.id) && <span className={scoreBadge(best.get(test.id) ?? 0)}>Лучший: {best.get(test.id)}%</span>}
                             </span>
                         </Link>
                     </li>

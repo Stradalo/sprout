@@ -1,34 +1,23 @@
 import createServerClient from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
+import { requireTeacher, requireUser } from "@/lib/auth";
 import { lessonKinds, parseLessonBlocks } from "@/lib/lesson-blocks";
 import LessonKinds from "../lessons/lesson-kinds";
 import { deleteLesson } from "./action";
 import Link from "next/link";
 import SubmitButton from "@/app/(dashboard)/SubmitButton";
-
 import LinkPending from "@/app/(dashboard)/LinkPending";
+
 export default async function ManageLessons() {
-    const supabase = await createServerClient()
+    const [user, supabase] = await Promise.all([requireUser(), createServerClient()])
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user?.id)
-        .maybeSingle()
-
-    const role = profile?.role ?? 'student'
-
-    if (role !== 'teacher') {
-        return redirect('/')
-    }
-
-    const { data: lessons, error } = await supabase
-        .from('lessons')
-        .select('*')
-        .eq('author_id', user?.id)
-        .order('created_at', { ascending: true })
+    const [, { data: lessons, error }] = await Promise.all([
+        requireTeacher(),
+        supabase
+            .from('lessons')
+            .select('*')
+            .eq('author_id', user.id)
+            .order('created_at', { ascending: true }),
+    ])
 
     if (error) {
         return (
@@ -40,10 +29,10 @@ export default async function ManageLessons() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="mx-auto max-w-5xl space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="page-title">Мои уроки</h1>
-                <Link className="btn-primary" href="/manage-lessons/new">Новый урок<LinkPending /></Link>
+                <Link className="btn-primary" href="/manage-lessons/new">Новый урок</Link>
             </div>
 
             {lessons.length === 0 ? (
@@ -69,14 +58,14 @@ export default async function ManageLessons() {
                                 <LessonKinds kinds={lessonKinds(parseLessonBlocks(l.content, l.youtube_id))} />
                             </div>
                             <div className="flex items-center gap-2">
-                                <Link className="btn-ghost" href={`/manage-lessons/${l.id}/edit`}>Изменить урок</Link>
+                                <Link className="btn-ghost" href={`/manage-lessons/${l.id}/edit`}>Изменить</Link>
                                 <form action={deleteLesson}>
                                     <input
                                         type="hidden"
                                         value={l.id}
                                         name="id"
                                     />
-                                    <SubmitButton className="btn-danger" pendingLabel="Удаляем…">Удалить урок</SubmitButton>
+                                    <SubmitButton className="btn-ghost hover:text-danger-600" pendingLabel="Удаляем…" confirm={`Удалить урок «${l.title}»? Вопросы к нему тоже пропадут.`}>Удалить</SubmitButton>
                                 </form>
                             </div>
                         </li>

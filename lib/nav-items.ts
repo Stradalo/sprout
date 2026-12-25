@@ -1,19 +1,19 @@
-export type NavRole = "all" | "teacher";
-
 export type NavItem = {
     href: string;
     label: string;
-    role: NavRole;
 };
 
 export const navItems: NavItem[] = [
-    { href: "/", label: "Панель Управления", role: "all" },
-    { href: "/lessons", label: "Уроки", role: "all" },
-    { href: "/tests", label: "Тесты", role: "all" },
-    { href: "/my-results", label: "Мои Оценки", role: "all" },
-    { href: "/manage-modules", label: "Управление Модулями", role: "teacher" },
-    { href: "/manage-lessons", label: "Управление Уроками", role: "teacher" },
-    { href: "/manage-tests", label: "Управление Тестами", role: "teacher" },
-    { href: "/students-results", label: "Оценки Учеников", role: "teacher" },
-    { href: "/feedback", label: "Обратная Связь", role: "all" },
+    { href: "/", label: "Главная" },
+    { href: "/lessons", label: "Уроки" },
+    { href: "/tests", label: "Тесты" },
+    { href: "/my-results", label: "Мои результаты" },
+    { href: "/feedback", label: "Обратная связь" },
+];
+
+export const teacherNavItems: NavItem[] = [
+    { href: "/manage-lessons", label: "Мои уроки" },
+    { href: "/manage-tests", label: "Мои тесты" },
+    { href: "/manage-modules", label: "Модули" },
+    { href: "/students-results", label: "Результаты учеников" },
 ];

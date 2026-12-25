@@ -39,15 +39,14 @@ export type TestFormState = {
     message: string,
     values?: {
         title?: string,
-        description?: string,
-        published?: boolean
+        description?: string
     }
 }
 
 export type Test = {
     id: string,
     title: string,
-    description: string,
+    description: string | null,
     author_id: string | null,
     created_at: string | null,
     published: boolean,
@@ -71,6 +70,8 @@ export type Option = {
     sort_order: number,
     created_at: string | null,
 }
+
+export type QuestionWithOptions = Question & { options: Option[] }
 
 export type CorrectAnswer = {
     id: string,

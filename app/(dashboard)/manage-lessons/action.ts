@@ -1,6 +1,7 @@
 "use server"
 
 import { firstVideoId, parseLessonBlocks } from "@/lib/lesson-blocks"
+import { requireUser } from "@/lib/auth"
 import createServerClient from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
@@ -10,11 +11,7 @@ import { LessonFormState } from "@/lib/types"
 export async function saveLesson(prevState: LessonFormState, formData: FormData): Promise<LessonFormState> {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    const user = await requireUser()
 
     const text = (name: string) => String(formData.get(name) ?? "").trim()
 
@@ -75,11 +72,7 @@ export async function saveLesson(prevState: LessonFormState, formData: FormData)
 export async function deleteLesson(formData: FormData) {
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    const user = await requireUser()
 
     const id = formData.get('id')
 

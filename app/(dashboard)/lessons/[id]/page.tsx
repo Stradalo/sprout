@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Suspense } from "react";
+import Link from "next/link";
 import createServerClient from "@/lib/supabase/server"
 import { lessonKinds, parseLessonBlocks } from "@/lib/lesson-blocks";
 import type { Lesson } from "@/lib/types";
-import CommentThread from "@/app/(dashboard)/comments/comment-thread";
+import CommentThread, { CommentThreadLoading } from "@/app/(dashboard)/comments/comment-thread";
 import { LessonBlockView } from "../lesson-blocks";
 import LessonView from "../lesson-view";
 
+type LessonWithModule = Lesson & { modules: { title: string } | null };
 type Props = { params: Promise<{ id: string }> };
 
-const getLesson = cache(async (id: string): Promise<Lesson | null> => {
+const getLesson = cache(async (id: string): Promise<LessonWithModule | null> => {
     const supabase = await createServerClient()
 
     const { data } = await supabase
         .from('lessons')
-        .select('*')
+        .select('*, modules(title)')
         .eq('id', id)
         .eq('published', true)
         .maybeSingle();
@@ -30,29 +32,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LessonPage({ params }: Props) {
-    const { id } = await params;
-    const lesson = await getLesson(id);
+    const [{ id }, supabase] = await Promise.all([params, createServerClient()]);
+    // The whole list, so that it need not wait to learn this lesson's module.
+    const [lesson, { data: lessons }] = await Promise.all([
+        getLesson(id),
+        supabase.from('lessons').select('id, title, module_id').eq('published', true).order('created_at'),
+    ]);
 
     if (lesson === null) {
         return(
             <div className="empty-state">
                 <span className="empty-state-icon">🔍</span>
-                <p className="empty-state-title">Ничего не найдено</p>
+                <p className="empty-state-title">Урок не найден</p>
+                <Link href="/lessons" className="btn-ghost">Ко всем урокам</Link>
             </div>
         )
     }
 
-    const supabase = await createServerClient()
-    const siblingsQuery = supabase.from('lessons').select('id, title').eq('published', true)
-
-    const [{ data: siblings }, { data: currentModule }] = await Promise.all([
-        (lesson.module_id ? siblingsQuery.eq('module_id', lesson.module_id) : siblingsQuery.is('module_id', null)).order('created_at'),
-        lesson.module_id
-            ? supabase.from('modules').select('title').eq('id', lesson.module_id).maybeSingle()
-            : { data: null },
-    ]);
-
-    const links = (siblings ?? []).map(sibling => ({ id: sibling.id, href: `/lessons/${sibling.id}`, title: sibling.title }));
+    const siblings = (lessons ?? []).filter(sibling => sibling.module_id === lesson.module_id)
+    const links = siblings.map(sibling => ({ id: sibling.id, href: `/lessons/${sibling.id}`, title: sibling.title }));
     const position = links.findIndex(link => link.id === lesson.id);
     const blocks = parseLessonBlocks(lesson.content, lesson.youtube_id);
 
@@ -60,11 +58,15 @@ export default async function LessonPage({ params }: Props) {
         <LessonView
             title={lesson.title}
             description={lesson.description}
-            section={currentModule?.title}
+            section={lesson.modules?.title}
             kinds={lessonKinds(blocks)}
             previous={links[position - 1]}
             next={position === -1 ? undefined : links[position + 1]}
-            footer={<CommentThread target={{ type: "lesson", id: lesson.id }} title="Вопросы к уроку" />}
+            footer={
+                <Suspense fallback={<CommentThreadLoading title="Вопросы к уроку" />}>
+                    <CommentThread target={{ type: "lesson", id: lesson.id }} title="Вопросы к уроку" />
+                </Suspense>
+            }
         >
             {blocks.map((block, index) => <LessonBlockView block={block} title={lesson.title} key={index} />)}
         </LessonView>

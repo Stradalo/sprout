@@ -1,7 +1,6 @@
 "use client"
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import createFrontClient from "@/lib/supabase/client";
 import { createComment } from "./action";
 import { CommentTarget } from "@/lib/types";
@@ -20,7 +19,6 @@ import {
 // Server Action body at 1 МБ by default). Only the description of the uploaded
 // object is then sent to the action.
 export default function CommentForm({ target, authorId }: { target: CommentTarget, authorId: string }) {
-    const router = useRouter()
     const [message, setMessage] = useState("")
     const [pending, setPending] = useState(false)
     const formRef = useRef<HTMLFormElement>(null)
@@ -111,10 +109,6 @@ export default function CommentForm({ target, authorId }: { target: CommentTarge
 
         formRef.current?.reset()
         setPending(false)
-
-        // The action revalidates the page; this pulls the refreshed thread in
-        // now rather than on the next navigation.
-        router.refresh()
     }
 
     return (

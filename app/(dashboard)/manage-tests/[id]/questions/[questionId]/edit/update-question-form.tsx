@@ -49,7 +49,8 @@ export default function UpdateQuestionForm({ question }: { question: Question })
             { state.message && (
                 <p className="form-error"> { state.message } </p>
             )}
-            <SubmitButton className="btn-primary" pendingLabel="Сохраняем…">Обновить вопрос</SubmitButton>
+            { state.success && <p className="form-notice" role="status">Сохранено</p> }
+            <SubmitButton className="btn-primary" pendingLabel="Сохраняем…">Сохранить вопрос</SubmitButton>
         </form>
     );
 }

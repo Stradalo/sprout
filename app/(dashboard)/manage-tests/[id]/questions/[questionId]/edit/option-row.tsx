@@ -10,8 +10,8 @@ export default function OptionRow({ option, isCorrect, isFirst, isLast }: { opti
 
     return (
         <li className="space-y-2">
-            <div className="flex items-center gap-2">
-                <div className="flex flex-col">
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-9 flex-col">
                     {!isFirst && (
                         <form action={moveOption}>
                             <input type="hidden" value={option.id} name="id" />
@@ -29,7 +29,7 @@ export default function OptionRow({ option, isCorrect, isFirst, isLast }: { opti
                         </form>
                     )}
                 </div>
-                <form className="flex flex-1 items-center gap-2" action={formAction}>
+                <form className="flex flex-1 basis-60 items-center gap-2" action={formAction}>
                     <input
                         type="hidden"
                         value={option.id}
@@ -57,15 +57,16 @@ export default function OptionRow({ option, isCorrect, isFirst, isLast }: { opti
                         className={isCorrect ? "badge-success" : "btn-ghost"}
                         title={isCorrect ? "Снять отметку" : "Отметить как правильный"}
                     >
-                        { isCorrect ? "✓ Верный" : "Отметить" }
+                        { isCorrect ? "✓ Верный" : "Сделать верным" }
                     </SubmitButton>
                 </form>
                 <form action={deleteOption}>
                     <input type="hidden" value={option.id} name="id" />
                     <input type="hidden" value={option.question_id} name="question_id" />
-                    <SubmitButton className="btn-danger" pendingLabel="Удаляем…">Удалить</SubmitButton>
+                    <SubmitButton className="btn-ghost hover:text-danger-600" pendingLabel="Удаляем…" confirm="Удалить этот вариант?">Удалить</SubmitButton>
                 </form>
             </div>
+            { state.success && <p className="form-notice" role="status">Сохранено</p> }
             { state.message && (
                 <p className="form-error"> { state.message } </p>
             )}

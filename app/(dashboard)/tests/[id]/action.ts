@@ -1,13 +1,21 @@
 "use server"
 
 import { AttemptFormState } from "@/lib/types";
+import { requireUser } from "@/lib/auth";
 import createServerClient from "@/lib/supabase/server"
 import createAdminClient from "@/lib/supabase/admin"
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
+// "0.5" and "0,5", "-2" and "−2" are the same answer.
 function normalize(value: string) {
-    return value.trim().toLowerCase().replace(/\s+/g, ' ')
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .replace(/[−–]/g, "-")
+        .replace(/(\d),(?=\d)/g, "$1.")
+        .replace(/\s+/g, ' ')
 }
 
 export async function submitAttempt(prevState: AttemptFormState, formData: FormData): Promise<AttemptFormState> {
@@ -15,11 +23,7 @@ export async function submitAttempt(prevState: AttemptFormState, formData: FormD
     // below stays under RLS.
     const supabase = await createServerClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return redirect('/')
-    }
+    const user = await requireUser()
 
     const test_id = formData.get("test_id") as string | null
 
@@ -27,41 +31,31 @@ export async function submitAttempt(prevState: AttemptFormState, formData: FormD
         return { message: "Id теста не может быть пустое" }
     }
 
-    const { data: test, error: errorTest } = await supabase
-        .from('tests')
-        .select('id')
-        .eq('id', test_id)
-        .eq('published', true)
-        .maybeSingle()
+    const [{ data: test, error: errorTest }, { data: correctAnswers, error: errorCorrect }] = await Promise.all([
+        supabase
+            .from('tests')
+            .select('id, questions(id, question_type)')
+            .eq('id', test_id)
+            .eq('published', true)
+            .maybeSingle(),
+        // Service-role client: the only thing it is used for is reading the answer
+        // key, which no student is allowed to select under RLS.
+        createAdminClient()
+            .from('correct_answers')
+            .select('question_id, option_id, short_answer, questions!inner(test_id)')
+            .eq('questions.test_id', test_id),
+    ])
 
     if (errorTest || test === null) {
         console.error("submitAttempt failed: test not found or not published", errorTest)
         return { message: "Тест недоступен" }
     }
 
-    const { data: questions, error: errorQuestions } = await supabase
-        .from('questions')
-        .select('*')
-        .eq('test_id', test_id)
-        .order('sort_order')
+    const questions = test.questions
 
-    if (errorQuestions) {
-        console.error("submitAttempt failed:", errorQuestions)
-        return { message: "Не удалось загрузить вопросы" }
-    }
-
-    if (questions === null || questions.length === 0) {
+    if (questions.length === 0) {
         return { message: "В тесте нет вопросов" }
     }
-
-    // Service-role client: the only thing it is used for is reading the answer
-    // key, which no student is allowed to select under RLS.
-    const admin = createAdminClient()
-
-    const { data: correctAnswers, error: errorCorrect } = await admin
-        .from('correct_answers')
-        .select('*')
-        .in('question_id', questions.map(q => q.id))
 
     if (errorCorrect) {
         console.error("submitAttempt failed:", errorCorrect)
@@ -71,7 +65,7 @@ export async function submitAttempt(prevState: AttemptFormState, formData: FormD
     const correctOptions = new Map<string, Set<string>>()
     const correctShort = new Map<string, string>()
 
-    for (const answer of correctAnswers ?? []) {
+    for (const answer of correctAnswers) {
         if (answer.option_id !== null) {
             const set = correctOptions.get(answer.question_id) ?? new Set<string>()
             set.add(answer.option_id)

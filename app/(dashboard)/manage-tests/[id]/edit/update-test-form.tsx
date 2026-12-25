@@ -20,7 +20,7 @@ export default function UpdateTestForm({ test }: { test: Test}) {
                 <input
                     id="title"
                     className="input"
-                    placeholder="Напишите имя теста"
+                    placeholder="Напишите название теста"
                     name="title"
                     defaultValue={state.values?.title ?? test.title}
                     required
@@ -38,20 +38,10 @@ export default function UpdateTestForm({ test }: { test: Test}) {
                     type="text"
                 />
             </div>
-            <div className="flex items-center gap-2">
-                <input
-                    className="checkbox"
-                    name="published"
-                    defaultChecked={state.values?.published ?? test.published}
-                    id="published"
-                    type="checkbox"
-                />
-                <label className="label" htmlFor="published">Опубликовать?</label>
-            </div>
             { state.message && (
                 <p className="form-error"> { state.message } </p>
             )}
-            <SubmitButton className="btn-primary" pendingLabel="Сохраняем…">Обновить тест</SubmitButton>
+            <SubmitButton className="btn-primary" pendingLabel="Сохраняем…">Сохранить</SubmitButton>
         </form>
     );
 }

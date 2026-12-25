@@ -150,6 +150,10 @@ body {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-surface-hover text-muted;
   }
 
+  .badge-danger {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-danger-50 text-danger-600;
+  }
+
   .empty-state {
     @apply flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border bg-surface py-16 text-center;
   }
@@ -172,10 +176,6 @@ body {
 
   .sidebar-brand {
     @apply flex items-center gap-2 px-3 py-2 text-lg font-semibold text-foreground;
-  }
-
-  .sidebar-nav {
-    @apply flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto;
   }
 
   .sidebar-link {

@@ -1,31 +1,15 @@
 import createServerClient from "@/lib/supabase/server"
 import UpdateModuleForm from "./update-module-form";
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import { requireTeacher } from "@/lib/auth";
 
 export default async function EditModule({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params
+    const [{ id }, supabase] = await Promise.all([params, createServerClient()])
 
-    const supabase = await createServerClient()
-
-    const { data: { user } } = await supabase.auth.getUser()
-
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user?.id)
-        .maybeSingle()
-
-    const role = profile?.role ?? 'student'
-
-    if (role !== 'teacher') {
-        return redirect('/')
-    }
-
-    const { data: module, error} = await supabase
-        .from('modules')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle();
+    const [, { data: module, error }] = await Promise.all([
+        requireTeacher(),
+        supabase.from('modules').select('*').eq('id', id).maybeSingle(),
+    ])
 
     if (module === null || error) {
         return(
@@ -37,8 +21,11 @@ export default async function EditModule({ params }: { params: Promise<{ id: str
     }
 
     return (
-        <div className="max-w-lg space-y-6">
-            <h1 className="page-title">Изменение модуля</h1>
+        <div className="mx-auto max-w-lg space-y-6">
+            <div className="space-y-2">
+                <Link href="/manage-modules" className="text-sm text-muted hover:text-foreground hover:underline">← Модули</Link>
+                <h1 className="page-title">Изменение модуля</h1>
+            </div>
             <div className="card">
                 <UpdateModuleForm module={module}/>
             </div>
