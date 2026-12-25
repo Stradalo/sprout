@@ -52,7 +52,7 @@
     const section = href === 'index.html' ? location.hash === '#learn' ? 'learn' : 'map'
       : currentLesson ? 'learn' : href.replace('.html','');
     header.className = 'course-top';
-    header.innerHTML = '<a class="course-logo" href="index.html">'+svgLogo+'<span><b>Тригонометрия</b><small>10.2А · 10 класс</small></span></a><nav class="course-tabs" aria-label="Разделы">'+
+    header.innerHTML = '<a class="course-logo standalone-title" href="index.html">'+svgLogo+'<span><b>Тригонометрия</b><small>10.2А · 10 класс</small></span></a><nav class="course-tabs" aria-label="Разделы">'+
       sections.map(([id, icon, label, url]) => '<a '+(section===id?'aria-current="page" ':'')+'href="'+url+'" aria-label="'+label+'"><i aria-hidden="true">'+icon+'</i><span>'+label+'</span></a>').join('')+
       '</nav><a class="course-score" id="course-xp" href="goals.html">'+xp()+' XP</a>';
   }
@@ -63,13 +63,13 @@
     const compact = innerWidth < 520;
     const coords = compact ? [[94,48],[260,48],[260,164],[94,164],[94,280],[260,280]]
       : [[110,73],[289,73],[468,73],[468,217],[289,217],[110,217]];
-    const paths = coords.slice(1).map(([x,y],i) => '<line x1="'+coords[i][0]+'" y1="'+coords[i][1]+'" x2="'+x+'" y2="'+y+'" class="island-trail"/>').join('');
+    const paths = coords.slice(1).map(([x,y],i) => '<line x1="'+coords[i][0]+'" y1="'+(coords[i][1]+(x===coords[i][0]?84:0))+'" x2="'+x+'" y2="'+y+'" class="island-trail"/>').join('');
     map.innerHTML = '<svg viewBox="'+(compact?'0 0 354 366':'0 0 578 304')+'" aria-label="Острова тригонометрии" role="group">'+ paths + courses.map((t,i) => {
       const [x,y] = coords[i];
       return '<a class="course-island '+(progress.lessons[t.id]?'done':'')+'" href="'+lessonLink(t)+'" data-island="'+t.id+'" aria-label="'+t.name+'"><g transform="translate('+x+' '+y+')"><g class="island-float">'+
         '<path class="island-left" d="M-65 0 0 34v15L-65 15Z"/><path class="island-right" d="M65 0 0 34v15L65 15Z"/>'+
         '<path class="island-face tone-'+i+'" d="M0-34 65 0 0 34-65 0Z"/><text class="island-symbol" x="0" y="4" text-anchor="middle">'+icons[i]+'</text>'+
-        '<text class="island-num" x="0" y="22" text-anchor="middle">'+(progress.lessons[t.id]?'✓':i+1)+'</text>'+
+        '<text class="island-num" x="0" y="5" text-anchor="middle">'+(progress.lessons[t.id]?'✓':i+1)+'</text>'+
         '<text class="island-title" x="0" y="74" text-anchor="middle">'+t.short+'</text></g></g></a>';
     }).join('')+'</svg>';
     const next = courses.find(t=>!progress.lessons[t.id]) || courses[0];

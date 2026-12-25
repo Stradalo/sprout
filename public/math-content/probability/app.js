@@ -51,8 +51,8 @@ function taskView([level, question, n, d, solution]) {
 }
 
 function home() {
-  main.innerHTML = heading("Вероятность, которую видно", "10 класс · раздел 10.1С",
-    "Выберите ветви дерева, сравните выбор с возвратом и без него и посмотрите, как условие меняет набор возможных исходов.")
+  main.innerHTML = '<h1 class="standalone-title">Вероятность</h1><p class="lead">'
+    + "Выберите ветви дерева, сравните выбор с возвратом и без него и посмотрите, как условие меняет набор возможных исходов.</p>"
     + '<div id="demo" class="demo"></div><h2>Карта темы</h2><div class="grid">'
     + [...lessons, ...practice].map(page => `<a class="card" href="#/${page.id}"><h3>${page.title}</h3>${page.ktp ? `<p>${page.ktp}</p>` : ""}</a>`).join("")
     + '</div><p class="hint" style="margin-top:16px">Эти же цели возвращаются в экзаменационном повторении на уроках 183–187.</p>';

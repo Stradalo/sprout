@@ -83,7 +83,7 @@
       const typeEl = el('div', { class: 'type' }, 'Тип задачи скрыт — определите сам');
       const inp = el('input', { inputmode: 'numeric', placeholder: 'Ответ' });
       const v = el('span', { class: 'verdict' });
-      const sol = el('div', { style: { display: 'none', marginTop: '14px', padding: '14px 16px', background: '#DCE6FA', borderRadius: '14px' } });
+      const sol = el('div', { style: { display: 'none', marginTop: '14px', padding: '14px 16px', background: 'var(--sprout-tint)', borderRadius: 'var(--sprout-radius)' } });
       const check = () => {
         const val = inp.value.replace(/[\s  ]/g, '');
         if (!val) return;

@@ -41,7 +41,7 @@ window.Views = window.Views || {};
         <div class="card side" id="side"></div>
       </div>
       <div class="legend"><span style="--c:var(--acc)">перпендикуляр / главное</span><span style="--c:var(--blue)">наклонная</span><span style="--c:var(--green)">проекция</span><span style="--c:var(--violet)">прямая в плоскости</span><span style="--c:var(--ink2)">невидимое ребро</span></div>
-      <div class="card stepper"><div class="lab"><span>В ЭТОМ УРОКЕ</span><span id="stepn"></span></div><div class="steps" id="steps"></div>
+      <div class="card stepper"><div class="lab"><span>В этом уроке</span><span id="stepn"></span></div><div class="steps" id="steps"></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="prev">← Назад</button><span class="sp"></span><button class="btn pri sm" id="next">Далее →</button></div></div>`;
     const view = App.iso(main.querySelector('#scene'), { views: true, aria: L.title });
     const pills = main.querySelector('#pills'), side = main.querySelector('#side');

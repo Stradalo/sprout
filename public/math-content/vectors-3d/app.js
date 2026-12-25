@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id);
 const scene = $('scene');
 const ctx = scene.getContext('2d');
-const colors = {a:'#76bbff', b:'#ffae71', result:'#61f0cf', x:'#ff8492', y:'#95ecac', z:'#9dbaff'};
+const colorNames = {a:'blue', b:'orange', result:'teal', x:'red', y:'green', z:'violet'};
+const colors = new Proxy(colorNames, {get: (names, key) => plotColor(names[key])});
 const state = {mode:'points',a:[-2,-1,0],b:[2,2,3],operation:'sum',factor:2,view:'3D',yaw:-0.62,pitch:0.5,zoom:1};
 const axes = ['x','y','z'];
 const basisNames = ['i','j','k'];
@@ -66,11 +67,11 @@ function draw() {
     ctx.setLineDash([]);
   }
   function text(label, at, color, dx=0, dy=0, size=13) {
-    ctx.font = '700 '+size+'px system-ui';
+    ctx.font = plotFont(size,600);
     const x = Math.max(4,Math.min(w-ctx.measureText(label).width-4,at[0]+dx));
     const y = Math.max(15,Math.min(h-4,at[1]+dy));
     ctx.lineWidth = 4;
-    ctx.strokeStyle = '#101d33';
+    ctx.strokeStyle = plotColor('bg');
     ctx.strokeText(label,x,y);
     ctx.fillStyle = color;
     ctx.fillText(label,x,y);
@@ -91,7 +92,7 @@ function draw() {
     }
     const direction = Math.atan2(q[1]-p[1],q[0]-p[0]);
     const tip = Math.min(13,length*0.6);
-    line(p,q,'#101d33',width+4);
+    line(p,q,plotColor('bg'),width+4);
     line(p,q,color,width);
     ctx.beginPath();
     ctx.moveTo(...q);
@@ -103,14 +104,14 @@ function draw() {
     ctx.fill();
     if (label) text(label,q,color,8,-9,15);
   }
-  ctx.fillStyle = '#101d33';
+  ctx.fillStyle = plotColor('bg');
   ctx.fillRect(0,0,w,h);
   if ($('grid').checked) {
     const [i,j] = visibleAxes;
     const gridSpacing = extent > 15 ? 5 : extent > 8 ? 2 : 1;
     for (let k=-Math.floor(extent/gridSpacing)*gridSpacing;k<=extent;k+=gridSpacing) {
-      line(screen(add(unit(i,k),unit(j,-extent))),screen(add(unit(i,k),unit(j,extent))),'#283b55');
-      line(screen(add(unit(j,k),unit(i,-extent))),screen(add(unit(j,k),unit(i,extent))),'#283b55');
+      line(screen(add(unit(i,k),unit(j,-extent))),screen(add(unit(i,k),unit(j,extent))),plotColor('grid'));
+      line(screen(add(unit(j,k),unit(i,-extent))),screen(add(unit(j,k),unit(i,extent))),plotColor('grid'));
     }
   }
   visibleAxes.forEach(i=>{
@@ -125,7 +126,7 @@ function draw() {
       text(String(n),p,color,3,13,10);
     }
   });
-  text('O',screen(origin),'#d6e2f6',-13,14);
+  text('O',screen(origin),plotColor('ink'),-13,14);
   if ($('guides').checked) {
     const {a,b,mode,operation} = state;
     if (mode==='basis') {
@@ -294,6 +295,7 @@ scene.onkeydown=e=>{
   if (shift) {e.preventDefault();rotate(...shift);}
 };
 new ResizeObserver(draw).observe(scene);
+addEventListener('resize',draw);
 
 
 const params=new URLSearchParams(location.search);
@@ -342,6 +344,7 @@ function selectLesson() {
 }
 lessonSelect.onchange=selectLesson;
 new ResizeObserver(redrawLesson).observe(lessonCanvas);
+addEventListener('resize',redrawLesson);
 const lessonId=params.get('lesson');
 if (Object.hasOwn(lessons,lessonId)) {
   lessonSelect.value=lessonId;

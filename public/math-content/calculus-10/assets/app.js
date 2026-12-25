@@ -29,6 +29,9 @@ function button(text, action, className) {
   return item;
 }
 
+// demos.js is a separate script and draws with these helpers.
+Object.assign(window, { element, button, canvasContext });
+
 function show(target) {
   target.focus({ preventScroll: true });
   if (window.SproutMathScroll) window.SproutMathScroll(target);
@@ -111,6 +114,7 @@ function makeLab(container, mode, id) {
   });
   let frame = 0;
   const observer = new ResizeObserver(draw);
+  window.addEventListener('resize', draw);
   const controls = element('div', '', 'lab-controls');
   const first = element('div');
   first.append(baseLabel, base);
@@ -159,26 +163,26 @@ function makeLab(container, mode, id) {
       points.forEach(([x, y], index) => index ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
       ctx.stroke();
     };
-    ctx.fillStyle = '#09121d';
+    ctx.fillStyle = plotColor('bg');
     ctx.fillRect(0, 0, width, height);
-    for (let i = -2; i <= 2; i++) line([[i,-1],[i,6.4]], '#263848');
-    for (let i = 0; i <= 6; i++) line([[-2.9,i],[2.9,i]], '#263848');
-    line([[-2.9,0],[2.9,0]], '#647e8b');
-    line([[0,-1],[0,6.4]], '#647e8b');
-    ctx.fillStyle = '#c6d6e8';
-    ctx.font = '12px system-ui';
+    for (let i = -2; i <= 2; i++) line([[i,-1],[i,6.4]], plotColor('grid'));
+    for (let i = 0; i <= 6; i++) line([[-2.9,i],[2.9,i]], plotColor('grid'));
+    line([[-2.9,0],[2.9,0]], plotColor('axis'));
+    line([[0,-1],[0,6.4]], plotColor('axis'));
+    ctx.fillStyle = plotColor('text');
+    ctx.font = plotFont(12);
     ctx.fillText('x', Math.min(width - 14, X(2.9) - 10), Math.max(13, Y(0) - 7));
     ctx.fillText('y', X(0) + 7, 15);
     line(Array.from({length: 101}, (_, i) => {
       const x = i * .058 - 2.9;
       return [x,f(x)];
-    }), '#6de8df', 3);
-    if (secant) line([[-2.9,y0 + (-2.9-a)*slope],[2.9,y0 + (2.9-a)*slope]], '#ffd294', 2, h ? [6,5] : []);
-    else line([[a,y0],[a+h,y0],[a+h,y0+delta]], '#ffd294', 2, [6,5]);
-    if (normal) line([[a + 12 * slope,y0 - 12],[a - 12 * slope,y0 + 12]], '#86b3ff', 2);
+    }), plotColor('teal'), 3);
+    if (secant) line([[-2.9,y0 + (-2.9-a)*slope],[2.9,y0 + (2.9-a)*slope]], plotColor('gold'), 2, h ? [6,5] : []);
+    else line([[a,y0],[a+h,y0],[a+h,y0+delta]], plotColor('gold'), 2, [6,5]);
+    if (normal) line([[a + 12 * slope,y0 - 12],[a - 12 * slope,y0 + 12]], plotColor('blue'), 2);
     for (const [x,y] of [[a,y0],[a+h,y0+delta]]) {
       ctx.beginPath();
-      ctx.fillStyle = '#ffd294';
+      ctx.fillStyle = plotColor('gold');
       ctx.arc(X(x), Y(y), 4, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -293,7 +297,7 @@ if (graph) {
     mini.style.top = Math.max(10, Math.min(window.innerHeight - height - 10, top)) + 'px';
   }
   for (const item of course) {
-    const node = button(item.title, () => {
+    const node = button(item.title.replace('дифференцирования', 'дифферен\u00adцирования'), () => {
       selected = item;
       hidePreview();
       renderSummary();
@@ -316,6 +320,7 @@ if (graph) {
   window.addEventListener('scroll', positionPreview, { passive: true });
   window.addEventListener('resize', positionPreview);
   new ResizeObserver(drawConnections).observe(graph);
+  window.addEventListener('resize', drawConnections);
   function drawConnections() {
     const plot = canvasContext(canvas);
     if (!plot) return;
@@ -358,7 +363,7 @@ if (graph) {
         ctx.lineTo(x2 + (horizontal ? -5 : 3), y2 + (horizontal ? 3 : -5));
         const chosen = state.edges?.includes(`${item.id}/${id}`);
         const nearby = item.id === previewId || id === previewId;
-        ctx.strokeStyle = nearby ? '#ffd294' : chosen ? '#82e8fa' : routeOnly ? '#2a3948' : '#607891';
+        ctx.strokeStyle = nearby ? plotColor('gold') : chosen ? plotColor('green') : routeOnly ? plotColor('grid') : plotColor('axis');
         ctx.lineWidth = nearby || chosen ? 2.5 : 1.25;
         ctx.stroke();
       }
@@ -484,7 +489,7 @@ if (graph) {
       branchTitle.tabIndex = -1;
       alternate.hidden = false;
       quiz.hidden = true;
-      alternate.replaceChildren(element('p', 'ВЕТКА РАЗБОРА', 'eyebrow'), branchTitle,
+      alternate.replaceChildren(element('p', 'Ветка разбора', 'eyebrow'), branchTitle,
         element('p', hint || '', 'branch-hint'), element('p', item.alternative), lab,
         button('Перейти к повторной проверке', () => {
           visualSlot.append(lab);
@@ -615,7 +620,7 @@ if (graph) {
   const guide = byId('guide');
   const guideContent = byId('guide-content');
   byId('guide-open').addEventListener('click', () => {
-    guideContent.replaceChildren(element('p', 'Привет! Я помогу подобрать старт по четырём коротким вопросам. Любую тему можно открыть с карты.'));
+    guideContent.replaceChildren(element('p', 'Ответь на четыре коротких вопроса, и мы подберём тему для старта. Любую тему можно открыть с карты.'));
     guideContent.append(button('Подобрать старт', () => assess(0, []), 'primary'),
       button('Выбрать на карте', () => {
         guide.close();

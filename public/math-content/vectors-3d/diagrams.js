@@ -1,5 +1,5 @@
 'use strict';
-const diagramColors = ['#83c0ff','#ffb587','#7deed4','#e3fb86'];
+const diagramColors = ['blue','orange','teal','gold'];
 const I = [1,0,0], J = [0,1,0], K = [0,0,1];
 const arrowSegment = (end, label, color=0, start=origin) => ({start,end,label,color,arrow:true});
 const edge = (start,end,label='',dash=false) => ({start,end,label,dash});
@@ -100,7 +100,7 @@ function drawDiagram(canvas, data, view='3D') {
   canvas.width=w*dpr;
   canvas.height=h*dpr;
   ctx.scale(dpr,dpr);
-  ctx.fillStyle='#101d33';
+  ctx.fillStyle=plotColor('bg');
   ctx.fillRect(0,0,w,h);
   const project=([x,y,z])=>view==='xy'?[x,-y]:view==='xz'?[x,-z]:
     [0.82*x-0.6*y,0.29*x+0.39*y-0.88*z];
@@ -120,15 +120,15 @@ function drawDiagram(canvas, data, view='3D') {
   };
   function label(text,[x,y],color) {
     if (!text) return;
-    ctx.font='bold 13px system-ui';
+    ctx.font=plotFont(13,600);
     const left=Math.max(5,Math.min(x,w-ctx.measureText(text).width-5));
     const top=Math.max(16,Math.min(y,h-5));
-    ctx.lineWidth=4;ctx.strokeStyle='#101d33';ctx.strokeText(text,left,top);
+    ctx.lineWidth=4;ctx.strokeStyle=plotColor('bg');ctx.strokeText(text,left,top);
     ctx.fillStyle=color;ctx.fillText(text,left,top);
   }
   function line(item) {
     const p=screen(item.start), q=screen(item.end);
-    const color=diagramColors[item.color] || '#879bb7';
+    const color=plotColor(diagramColors[item.color] || 'axis');
     ctx.strokeStyle=color;ctx.lineWidth=item.arrow?3:1.5;
     ctx.setLineDash(item.dash?[5,5]:[]);
     ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([]);
@@ -142,13 +142,13 @@ function drawDiagram(canvas, data, view='3D') {
   }
   for(const plane of planes){
     ctx.beginPath();plane.map(screen).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-    ctx.closePath();ctx.fillStyle='#486c9a62';ctx.strokeStyle='#668bb9';ctx.lineWidth=1;ctx.fill();ctx.stroke();
+    ctx.closePath();ctx.fillStyle=plotColor('plane');ctx.strokeStyle=plotColor('faint');ctx.lineWidth=1;ctx.fill();ctx.stroke();
   }
   axisLines.forEach(axis=>line(edge(origin,axis,axis[0]?'x':axis[1]?'y':'z',true)));
   data.lines.forEach(line);
   data.points.forEach(({position,label:name})=>{
     const [x,y]=screen(position);
-    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#f6f3ff';ctx.fill();
-    label(name,[x-12,y+17],'#f6f3ff');
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=plotColor('ink');ctx.fill();
+    label(name,[x-12,y+17],plotColor('ink'));
   });
 }

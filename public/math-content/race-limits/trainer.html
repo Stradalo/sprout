@@ -2,7 +2,10 @@
 <html lang="ru" data-study="race-limits">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Тренажер · Пределы</title><link rel="stylesheet" href="style.css">
+  <title>Тренажер · Пределы</title><style>@import url("style.css") layer(lesson);</style>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<link rel="stylesheet" href="/math-content/sprout-lessons.css">
+<script src="/math-content/sprout-plot.js"></script>
   <script>
     window.MathJax = { options: {enableMenu: false},
       tex: {inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]']]},
@@ -14,21 +17,18 @@
   <script defer src="/math-content/shared/mathjax/es5/tex-svg.js"></script>
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
-<link rel="stylesheet" href="/math-content/sprout-theme.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html"><span class="badge">RACE</span> Пределы</a><nav><a href="index.html">Старт</a><a href="theory.html">Теория</a><a href="examples.html">Эталонные задачи</a><a href="trainer.html" aria-current="page">Тренажер</a><a href="sheet.html">Шпаргалка</a></nav></header>
+<header class="topbar"><a class="brand standalone-title" href="index.html">Пределы</a><nav><a href="index.html">Старт</a><a href="theory.html">Теория</a><a href="examples.html">Эталонные задачи</a><a href="trainer.html" aria-current="page">Тренажер</a><a href="sheet.html">Шпаргалка</a></nav></header>
 <main>
-<section>
-  <p class="eyebrow">Pit lane</p>
-  <h1>Тренажер пределов</h1>
+<section><h1>Тренажер пределов</h1>
   <p>Выбери уровень или тему. Сначала реши сам, потом нажми «Проверить». Все задачи взяты из сборника Шаметова: номер указан под условием.</p>
   <div class="trainer-controls">
     <select id="mode" aria-label="Режим тренажера">
       <option value="easy">Легкий уровень</option>
       <option value="medium">Средний уровень</option>
       <option value="hard">Сложный уровень</option>
-      <option value="mixed">Смешанный заезд</option>
+      <option value="mixed">Смешанный уровень</option>
       <option value="point">Тема: предел в точке</option>
       <option value="infinity">Тема: предел на бесконечности</option>
       <option value="remarkable">Тема: первый замечательный предел</option>
@@ -39,11 +39,11 @@
     <button id="new-task" type="button">Новая задача</button>
   </div>
   <div class="quiz-card">
-    <div class="lap">Задача</div> <span id="score" class="score">Круги: 0 из 0</span>
+    <div class="lap">Задача</div> <span id="score" class="score">Решено: 0 из 0</span>
     <div id="task" class="equation big"></div>
     <p id="task-meta" class="task-meta"></p>
     <input id="answer" autocomplete="off" placeholder="Ответ: 3, -2, 1/2, +inf, -inf, не существует, -1; 1, y=x-1">
-    <button id="check" type="button">Проверить</button>
+    <button id="check" class="primary" type="button">Проверить</button>
     <p id="feedback" class="result"></p>
     <details><summary>Показать подсказку</summary><p id="hint"></p></details>
     <details><summary>Показать решение</summary><p id="solution"></p></details>

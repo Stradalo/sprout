@@ -2,7 +2,10 @@
 <html lang="ru" data-study="race-limits">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Теория · Пределы</title><link rel="stylesheet" href="style.css">
+  <title>Теория · Пределы</title><style>@import url("style.css") layer(lesson);</style>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<link rel="stylesheet" href="/math-content/sprout-lessons.css">
+<script src="/math-content/sprout-plot.js"></script>
   <script>
     window.MathJax = { options: {enableMenu: false},
       tex: {inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]']]},
@@ -13,11 +16,10 @@
 <script defer src="/math-content/sprout-links.js"></script>
   <script defer src="/math-content/shared/mathjax/es5/tex-svg.js"></script>
   <script defer src="app.js"></script>
-<link rel="stylesheet" href="/math-content/sprout-theme.css">
 </head>
-<body><header class="topbar"><a class="brand" href="index.html"><span class="badge">RACE</span> Пределы</a><nav><a href="index.html">Старт</a><a href="theory.html" aria-current="page">Теория</a><a href="examples.html">Эталонные задачи</a><a href="trainer.html">Тренажер</a><a href="sheet.html">Шпаргалка</a></nav></header>
+<body><header class="topbar"><a class="brand standalone-title" href="index.html">Пределы</a><nav><a href="index.html">Старт</a><a href="theory.html" aria-current="page">Теория</a><a href="examples.html">Эталонные задачи</a><a href="trainer.html">Тренажер</a><a href="sheet.html">Шпаргалка</a></nav></header>
 <main>
-<section><p class="eyebrow">Стартовая прямая</p><h1>Что такое предел функции?</h1>
+<section><h1>Что такое предел функции?</h1>
 <div class="formula-card definition">
   <h2>Официальное математическое определение</h2>
   <p>Число \(A\) называется пределом функции \(f(x)\) при \(x\to a\), если для любого числа \(\varepsilon>0\) найдётся число \(\delta>0\) такое, что из условия \(0<|x-a|<\delta\) следует \(|f(x)-A|<\varepsilon\).</p>

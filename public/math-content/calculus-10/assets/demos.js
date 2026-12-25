@@ -79,6 +79,7 @@ function makeDemo(container, input) {
     frame = requestAnimationFrame(step);
   });
   const observer = new ResizeObserver(draw);
+  window.addEventListener('resize', draw);
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -123,27 +124,27 @@ function drawDemoGraph(canvas, demo, value) {
     points.forEach(([a, b], index) => index ? ctx.lineTo(x(a), y(b)) : ctx.moveTo(x(a), y(b)));
     ctx.stroke();
   };
-  ctx.fillStyle = '#091423';
+  ctx.fillStyle = plotColor('bg');
   ctx.fillRect(0, 0, width, height);
   for (let tick = 1; tick <= 4; tick++) {
     const a = xMin + (xMax - xMin) * tick / 4;
     const b = yMin + (yMax - yMin) * tick / 4;
-    line([[a, yMin], [a, yMax]], '#263b50');
-    line([[xMin, b], [xMax, b]], '#263b50');
+    line([[a, yMin], [a, yMax]], plotColor('grid'));
+    line([[xMin, b], [xMax, b]], plotColor('grid'));
   }
-  if (yMin <= 0 && yMax >= 0) line([[xMin, 0], [xMax, 0]], '#7891aa');
-  line([[0, yMin], [0, yMax]], '#7891aa');
-  ctx.fillStyle = '#c6d6e8';
-  ctx.font = '12px system-ui';
+  if (yMin <= 0 && yMax >= 0) line([[xMin, 0], [xMax, 0]], plotColor('axis'));
+  line([[0, yMin], [0, yMax]], plotColor('axis'));
+  ctx.fillStyle = plotColor('text');
+  ctx.font = plotFont(12);
   ctx.fillText(yLabel, x(0) + 5, 16);
   ctx.fillText(xLabel, x(xMax) - 24, Math.max(14, Math.min(height - 4, y(0) + 17)));
   ctx.save();
   ctx.beginPath();
   ctx.rect(left, margin, areaWidth, height - 2 * margin);
   ctx.clip();
-  if (demo.diagonal) line([[0, 0], [xMax, yMax]], '#7891aa', 1, [4, 5]);
-  if (demo.tangent) line(demo.tangent(value), '#ffd294', 2, [6, 4]);
-  const colors = ['#83e8e4', '#ffd294'];
+  if (demo.diagonal) line([[0, 0], [xMax, yMax]], plotColor('axis'), 1, [4, 5]);
+  if (demo.tangent) line(demo.tangent(value), plotColor('gold'), 2, [6, 4]);
+  const colors = [plotColor('teal'), plotColor('gold')];
   demo.curves.forEach((curve, index) => {
     const limit = demo.diagonal ? 2 : xMax;
     line(Array.from({length: 81}, (_, i) => curve(xMin + (limit - xMin) * i / 80)), colors[index], 2.5);
@@ -177,7 +178,7 @@ function proofCanvas(canvas, paint) {
   const plot = canvasContext(canvas);
   if (!plot) return;
   const { context: ctx, width, height } = plot;
-  ctx.fillStyle = '#091423';
+  ctx.fillStyle = plotColor('bg');
   ctx.fillRect(0, 0, width, height);
   paint(ctx, width, height);
 }
@@ -206,20 +207,20 @@ const proofDemonstrations = {
           ctx.fillStyle = fill;
           ctx.fill();
         }
-        triangle(c, '#8d673c');
+        triangle(c, plotColor('gold'));
         ctx.beginPath();
         ctx.moveTo(x,y);
         ctx.arc(x,y,r,-h,0);
         ctx.closePath();
-        ctx.fillStyle = '#4d759b';
+        ctx.fillStyle = plotColor('faint');
         ctx.fill();
-        triangle(b, '#69d0ce');
+        triangle(b, plotColor('teal'));
         ctx.beginPath();
         ctx.arc(x,y,r,-Math.PI/2,0);
-        ctx.strokeStyle = '#a9bdd4';
+        ctx.strokeStyle = plotColor('axis');
         ctx.stroke();
-        ctx.fillStyle = '#e4eef9';
-        ctx.font = '13px system-ui';
+        ctx.fillStyle = plotColor('ink');
+        ctx.font = plotFont(13);
         ctx.fillText('O', x-13,y+13);
         ctx.fillText('A', a[0]+5,a[1]+15);
         ctx.fillText('B', b[0]-10,b[1]-8);
@@ -243,12 +244,12 @@ const proofDemonstrations = {
         const du = h*unit;
         const dv = h*unit/2;
         for (const [color, a, b, w, t] of [
-          ['#254967',x,y-v,u,v], ['#69d0ce',x+u,y-v,du,v],
-          ['#89b6e4',x,y-v-dv,u,dv], ['#ffd294',x+u,y-v-dv,du,dv]
+          [plotColor('blue'),x,y-v,u,v], [plotColor('teal'),x+u,y-v,du,v],
+          [plotColor('faint'),x,y-v-dv,u,dv], [plotColor('gold'),x+u,y-v-dv,du,dv]
         ]) {
           ctx.fillStyle = color;
           ctx.fillRect(a,b,w,t);
-          ctx.strokeStyle = '#101b29';
+          ctx.strokeStyle = plotColor('bg');
           ctx.strokeRect(a,b,w,t);
         }
       });

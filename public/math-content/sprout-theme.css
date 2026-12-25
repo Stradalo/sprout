@@ -1,5 +1,20 @@
-/* Sprout's surface, typography, and control styles for the standalone lessons.
-   Each lesson keeps its own colors where they carry meaning in a diagram. */
+/* What the site and its built-in lessons share: the font, colors and controls.
+   The values repeat app/globals.css, because a lesson is a separate document. */
+@font-face {
+  font-family: "Geist";
+  src: url("shared/fonts/geist-cyrillic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("shared/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root[data-study] {
   color-scheme: light dark;
   --sprout-bg: #fafaf9;
@@ -7,13 +22,41 @@
   --sprout-raised: #f5f5f4;
   --sprout-ink: #1c1917;
   --sprout-muted: #57534e;
-  --sprout-line: #d6d3d1;
+  --sprout-line: #e7e5e4;
+  --sprout-strong-line: #d6d3d1;
   --sprout-grid: #e7e5e4;
   --sprout-accent: #166534;
+  --sprout-tint: #f0fdf4;
   --sprout-soft: #dcfce7;
+  --sprout-brand: #166534;
+  --sprout-brand-hover: #15803d;
+  --sprout-on-brand: #fff;
+  --sprout-danger: #b91c1c;
+  --sprout-danger-soft: #fef2f2;
+  --sprout-note: #fffbeb;
+  --sprout-note-line: #fde68a;
+  --sprout-shadow: 0 1px 2px rgba(28, 25, 23, .04), 0 4px 12px rgba(28, 25, 23, .06);
   --sprout-radius: .75rem;
-  --sprout-font: Arial, system-ui, sans-serif;
+  --sprout-font: Geist, Arial, system-ui, sans-serif;
   --sprout-mono: ui-monospace, Consolas, monospace;
+
+  /* Graphs and drawings. The lesson texts name these colors ("the blue arc"). */
+  --plot-bg: #fafaf9;
+  --plot-grid: #e7e5e4;
+  --plot-axis: #a8a29e;
+  --plot-text: #57534e;
+  --plot-ink: #1c1917;
+  --plot-faint: #a5b8dd;
+  --plot-plane: rgba(124, 58, 237, .16);
+  --plot-plane-2: rgba(194, 65, 12, .16);
+  --plot-blue: #1d4ed8;
+  --plot-gold: #a16207;
+  --plot-red: #b91c1c;
+  --plot-orange: #c2410c;
+  --plot-green: #15803d;
+  --plot-teal: #0f766e;
+  --plot-violet: #6d28d9;
+
   --ink: var(--sprout-ink);
   --ink2: var(--sprout-muted);
   --muted: var(--sprout-muted);
@@ -34,10 +77,34 @@
     --sprout-raised: #1f2420;
     --sprout-ink: #f2f2f0;
     --sprout-muted: #a5ada6;
-    --sprout-line: #39443b;
+    --sprout-line: #272d28;
+    --sprout-strong-line: #3d473f;
     --sprout-grid: #272d28;
-    --sprout-accent: #86efac;
+    --sprout-accent: #34d399;
+    --sprout-tint: #0f2417;
     --sprout-soft: #143420;
+    --sprout-brand-hover: #15803d;
+    --sprout-danger: #f87171;
+    --sprout-danger-soft: #2a1414;
+    --sprout-note: #241d0e;
+    --sprout-note-line: #4d3d17;
+    --sprout-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .35);
+
+    --plot-bg: #101411;
+    --plot-grid: #262d28;
+    --plot-axis: #6b776e;
+    --plot-text: #a5ada6;
+    --plot-ink: #f2f2f0;
+    --plot-faint: #46618f;
+    --plot-plane: rgba(167, 139, 250, .2);
+    --plot-plane-2: rgba(251, 146, 60, .2);
+    --plot-blue: #7cb0ff;
+    --plot-gold: #fbbf24;
+    --plot-red: #f87171;
+    --plot-orange: #fb923c;
+    --plot-green: #34d399;
+    --plot-teal: #5eead4;
+    --plot-violet: #b39dfa;
   }
 }
 
@@ -50,7 +117,7 @@ html[data-study] body {
   accent-color: var(--sprout-accent);
 }
 
-[data-study] :is(h1, h2, h3, header, .brand, .eyebrow) {
+[data-study] :is(h1, h2, h3) {
   font-family: var(--sprout-font);
 }
 
@@ -64,27 +131,6 @@ html[data-study] body {
 [data-study] h2 {
   font-weight: 650;
   letter-spacing: -.02em;
-}
-
-[data-study] :is(body > header, .masthead, .app > aside, .app > .side) {
-  background: var(--sprout-surface);
-  color: var(--sprout-ink);
-  border-color: var(--sprout-line);
-}
-
-[data-study] :is(header nav a, .app > aside a, .app > .side a, header .brand) {
-  color: var(--sprout-ink);
-}
-
-[data-study] :is(header nav a, .app > aside a, .app > .side a):hover {
-  color: var(--sprout-accent);
-}
-
-[data-study] :is(.card, .panel, .lesson-panel, .formula-card, dialog) {
-  background-color: var(--sprout-surface);
-  color: var(--sprout-ink);
-  border-color: var(--sprout-line);
-  border-radius: var(--sprout-radius);
 }
 
 [data-study] :is(button, select, input:not([type="range"], [type="checkbox"], [type="radio"]), textarea) {
@@ -110,116 +156,6 @@ html[data-study] body {
   outline-offset: 3px;
 }
 
-[data-study] :is(.eyebrow, .grade, .legend, .muted, .nav-group) { color: var(--sprout-muted); }
-
-:root[data-study="functions-atlas"] {
-  --paper: var(--sprout-surface);
-  --dark: var(--sprout-surface);
-  --teal: var(--sprout-accent);
-  --gold: var(--sprout-accent);
-}
-
-[data-study="functions-atlas"] :is(.map, .routes a, .formula) {
-  background: var(--sprout-raised);
-  color: var(--sprout-ink);
-  border-color: var(--sprout-line);
-}
-
-[data-study="functions-atlas"] .routes a[aria-current="true"],
-[data-study="functions-atlas"] .routes a[aria-current="true"] span {
-  color: var(--sprout-accent);
-  background: var(--sprout-soft);
-}
-
-:root[data-study="trigonometry"] {
-  --paper: var(--sprout-bg);
-  --accent: var(--sprout-accent);
-  --mint: var(--sprout-soft);
-}
-
-:root[data-study="race-limits"] {
-  --paper: var(--sprout-bg);
-  --asphalt: #183223;
-  --blue: var(--sprout-accent);
-}
-
-[data-study="race-limits"] :is(.tag, .how-to code) {
-  background: var(--sprout-raised);
-  color: var(--sprout-accent);
-}
-
-:root[data-study="calculus-10"] {
-  --bg: var(--sprout-bg);
-  --cyan: var(--sprout-accent);
-  --gold: var(--sprout-accent);
-}
-
-/* The original is dark only: its panels keep fixed dark colors that the theme's
-   ink is unreadable on in light mode. Canvases draw their own dark backdrop. */
-[data-study="calculus-10"] :is(.top, .hero-lab, .node, .summary, .theory, .worked-example, .formula-lesson, .topic-flow li) {
-  background: var(--sprout-surface);
-  border-color: var(--sprout-line);
-}
-
-[data-study="calculus-10"] :is(.graph, .demo-visual) {
-  background: var(--sprout-raised);
-  border-color: var(--sprout-line);
-}
-
-[data-study="calculus-10"] h1 em { color: var(--sprout-accent); }
-[data-study="calculus-10"] .learning-goal {
-  border-color: var(--sprout-accent);
-  background: var(--sprout-raised);
-}
-
-[data-study="calculus-10"] .node[aria-pressed="true"] {
-  background: var(--sprout-soft);
-  border-color: var(--sprout-accent);
-}
-
-:root[data-study="stereometry-axioms"] {
-  --blue: var(--sprout-accent);
-  --paper: var(--sprout-bg);
-  --pale: var(--sprout-soft);
-}
-
-[data-study="stereometry-axioms"] :is(header nav.bar, #topics) { background: var(--sprout-surface); }
-
-:root[data-study="vectors-3d"] {
-  --blue: var(--sprout-accent);
-  --paper: var(--sprout-bg);
-}
-
-[data-study="vectors-3d"] :is(.readout, input[type="number"]) {
-  color: var(--sprout-ink);
-  background: var(--sprout-raised);
-  border-color: var(--sprout-accent);
-}
-
-[data-study="vectors-3d"] .stage button { color: #edf4ee; background: #253a2e; }
-[data-study="vectors-3d"] .stage button[aria-pressed="true"] { color: #13261a; background: #bcf3cc; }
-
-:root[data-study="perpendicular-iso"] {
-  --bg: var(--sprout-bg);
-  --paper: var(--sprout-surface);
-  --acc: var(--sprout-accent);
-  --acc-soft: var(--sprout-soft);
-}
-
-:root[data-study="kombinatorika"],
-:root[data-study="probability"] {
-  --paper: var(--sprout-bg);
-  --bl: var(--sprout-accent);
-  --blue: var(--sprout-accent);
-  --bl-t: var(--sprout-soft);
-  --light: var(--sprout-soft);
-  --bg2: var(--sprout-raised);
-  --yel: #bbf7d0;
-  --yellow: #bbf7d0;
-}
-
-[data-study] :is(.nav-group, .app > aside .brand, .app > .side .brand) { color: var(--sprout-ink); }
-
 @media (prefers-reduced-motion: reduce) {
   :root[data-study] { scroll-behavior: auto; }
 }
@@ -237,8 +173,6 @@ html[data-study] body {
   min-height: 0;
 }
 
-[data-sprout-flow] .app { min-height: 0; }
-[data-sprout-flow] .app > :is(aside, .side) { position: static; height: auto; align-self: start; }
 [data-sprout-flow] dialog {
   position: fixed;
   top: calc(var(--sprout-visible-top) + 16px);
@@ -246,36 +180,4 @@ html[data-study] body {
   margin: 0 auto;
   max-height: calc(var(--sprout-viewport-height) - 32px);
   overflow: auto;
-}
-
-[data-study="perpendicular-iso"][data-sprout-flow] .toast {
-  top: max(0px, min(calc(var(--sprout-visible-top) + var(--sprout-viewport-height) - 64px), calc(100% - 64px)));
-  bottom: auto;
-}
-
-@media (max-width: 900px) {
-  [data-study="kombinatorika"][data-sprout-flow] .side {
-    display: none;
-    width: auto;
-    transform: none;
-  }
-  [data-study="kombinatorika"][data-sprout-flow] .side.open {
-    display: block;
-    box-shadow: none;
-  }
-}
-
-@media (max-width: 820px) {
-  [data-study="perpendicular-iso"][data-sprout-flow] .top { flex-wrap: wrap; }
-  [data-study="perpendicular-iso"][data-sprout-flow] .tabs {
-    position: static;
-    order: 1;
-    width: 100%;
-  }
-  [data-study="perpendicular-iso"][data-sprout-flow] main { padding-bottom: 24px !important; }
-}
-
-@media (max-width: 760px) {
-  [data-study="stereometry-axioms"][data-sprout-flow] header nav.bar { position: static; }
-  [data-study="stereometry-axioms"][data-sprout-flow] main { padding-bottom: 24px; }
 }

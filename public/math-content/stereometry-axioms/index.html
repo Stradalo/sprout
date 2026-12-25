@@ -7,7 +7,7 @@
 <!-- Before the large MathJax, so that the lesson takes its place on the page without waiting for it. -->
 <script defer src="/math-content/sprout-links.js"></script>
 <script defer src="/math-content/shared/mathjax/es5/tex-chtml.js"></script>
-<style>
+<style>@layer lesson {
 :root{color-scheme:light;--ink:#17243d;--muted:#495b76;--line:#cbd8ea;--blue:#244bc3;--pale:#eaf1ff;--paper:#f1f5fb}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}main,header>div{max-width:1180px;margin:auto;padding:0 18px}header{background:#fff;border-bottom:1px solid var(--line)}header>div{padding-block:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:var(--blue)}h1{font-size:clamp(2rem,5vw,4rem);line-height:1.04;letter-spacing:-.05em;margin:12px 0}h2{font-size:1.45rem;line-height:1.2;margin:0 0 14px}.intro{padding:26px 0 15px}.intro p{max-width:67ch;color:var(--muted)}.tag{font-size:.83rem;font-weight:800;color:var(--blue);letter-spacing:.08em}.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.info,.bar{padding:15px}.bar,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs{margin-bottom:12px}canvas{width:100%;height:clamp(280px,49vw,425px);display:block;cursor:grab;touch-action:pan-y;background-color:#f8faff;background-image:linear-gradient(#e0e8f7 1px,transparent 1px),linear-gradient(90deg,#e0e8f7 1px,transparent 1px);background-size:22px 22px}canvas:active{cursor:grabbing}button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-height:44px;cursor:pointer}button:hover{border-color:var(--blue)}button[aria-pressed=true],.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #a96004;outline-offset:2px}.note{background:var(--pale);padding:12px;border-radius:9px}.muted,footer{color:var(--muted)}.answers{display:grid;gap:8px}.answers button{text-align:left}.answers .good{border-color:#15733f;background:#e4f7eb}.answers .wrong{border-color:#a3292a;background:#fff0f0}.step{margin:8px 0;min-height:72px}footer{padding:24px 0}math{font-size:1.13em}[hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}.intro{padding-top:18px}}
 
@@ -21,11 +21,13 @@ canvas{background-color:#fbf8f2;background-image:repeating-linear-gradient(30deg
 .island svg{width:100px;height:65px;overflow:visible}.island:hover svg{transform:translateY(-3px)}.island span{font-weight:800}
 #topics{border-radius:12px;padding:8px;background:#fbf8f2}.tabs button{font-size:.86rem}
 @media(max-width:760px){header{position:static}header nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fbf8f2;justify-content:center;border-top:1px solid var(--line);padding:5px!important}main{padding-bottom:60px}.islands{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+}</style>
 <link rel="stylesheet" href="/math-content/sprout-theme.css">
-<header><div><strong>СТЕРЕОМЕТРИЯ · 10 КЛАСС</strong><nav class="bar" aria-label="Разделы" style="padding:0"><button id="map" aria-pressed="true">Карта</button><button id="learn" aria-pressed="false">Теория и 3D</button><button id="practice" aria-pressed="false">Задачи</button></nav></div></header>
+<link rel="stylesheet" href="/math-content/sprout-lessons.css">
+<script src="/math-content/sprout-plot.js"></script>
+<header><div><strong class="standalone-title">СТЕРЕОМЕТРИЯ · 10 КЛАСС</strong><nav class="bar" aria-label="Разделы" style="padding:0"><button id="map" aria-pressed="true">Карта</button><button id="learn" aria-pressed="false">Теория и 3D</button><button id="practice" aria-pressed="false">Задачи</button></nav></div></header>
 <main>
-<section class="intro"><span class="tag">§ 2.1–2.2</span><h1>Аксиомы стереометрии</h1><p>Построй плоскость по точкам, найди линию пересечения и разберись, почему через пересекающиеся прямые проходит ровно одна плоскость.</p></section>
+<section class="intro"><span class="tag standalone-title">§ 2.1–2.2</span><h1 class="standalone-title">Аксиомы стереометрии</h1><p>Построй плоскость по точкам, найди линию пересечения и разберись, почему через пересекающиеся прямые проходит ровно одна плоскость.</p></section>
 <section id="mapView"><h2>Карта тем</h2><div class="islands" id="islands"></div></section><nav class="tabs" id="topics" aria-label="Темы"></nav>
 <section class="grid" id="workbench">
 <div class="card"><div class="bar"><strong id="sceneTitle">Модель</strong><span class="muted">Поверни мышью, пальцем или клавишами ← →</span></div><canvas id="scene" tabindex="0" role="img" aria-label="Геометрическая модель"></canvas><div class="bar"><button id="left" aria-label="Повернуть влево">↶</button><button id="right" aria-label="Повернуть вправо">↷</button><button id="reset">Сбросить вид</button><button id="tilt">Наклонить лист</button></div></div>
@@ -147,7 +149,7 @@ const canvas=$('scene'), ctx=canvas.getContext('2d');
 const initialYaw=-.49;
 let mapping=true;
 let yaw=initialYaw, pitch=.48, tilt=62, step=0, topic=0, task=0, practice=false, filtered=tasks;
-const ink=['#694cb2','#a7471d','#696053'];
+const ink=['violet','orange','axis'];
 function draw() {
  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
  if (!w||!h) return;
@@ -161,22 +163,22 @@ function draw() {
  };
  function label(value,p,color,dx=6,dy=-8){
    if(!value)return;
-   ctx.font='bold 17px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.fillStyle=color;
+   ctx.font=plotFont(16,600);ctx.lineWidth=4;ctx.strokeStyle=plotColor('bg');ctx.fillStyle=color;
    ctx.strokeText(value,p[0]+dx,p[1]+dy);ctx.fillText(value,p[0]+dx,p[1]+dy);
  }
  for (const {points,name,color} of graph.planes) {
    const polygon=points.map(project);
    ctx.beginPath();polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
-   ctx.fillStyle=color?'#f8bf8a8a':'#b7a7ec94';ctx.fill();
-   ctx.lineWidth=1.5;ctx.strokeStyle=ink[color];ctx.stroke();label(name,polygon[3],ink[color],13,19);
+   ctx.fillStyle=plotColor(color?'plane-2':'plane');ctx.fill();
+   ctx.lineWidth=1.5;ctx.strokeStyle=plotColor(ink[color]);ctx.stroke();label(name,polygon[3],plotColor(ink[color]),13,19);
  }
  for(const {a,b,name,color,dash} of graph.lines){
    const p=project(a), q=project(b);
-   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineWidth=color===2?2:3;ctx.strokeStyle=ink[color];
-   ctx.setLineDash(dash?[5,4]:[]);ctx.stroke();ctx.setLineDash([]);label(name,q,ink[color]);
+   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineWidth=color===2?2:3;ctx.strokeStyle=plotColor(ink[color]);
+   ctx.setLineDash(dash?[5,4]:[]);ctx.stroke();ctx.setLineDash([]);label(name,q,plotColor(ink[color]));
  }
  for(const {p,name} of graph.points){
-   const xy=project(p);ctx.beginPath();ctx.arc(...xy,4.5,0,2*Math.PI);ctx.fillStyle='#17243d';ctx.fill();label(name,xy,'#17243d');
+   const xy=project(p);ctx.beginPath();ctx.arc(...xy,4.5,0,2*Math.PI);ctx.fillStyle=plotColor('ink');ctx.fill();label(name,xy,plotColor('ink'));
  }
 }
 
@@ -202,8 +204,7 @@ function paint() {
    $('learn').setAttribute('aria-pressed',false);$('practice').setAttribute('aria-pressed',false);
    $('islands').replaceChildren(...lessons.map((lesson,i)=>{
      const button=document.createElement('button');button.className='island';
-     const color=['#d9d0f6','#cdebd8','#f8dcc4'][i%3];
-     button.innerHTML='<svg viewBox="0 0 100 65" aria-hidden="true"><path d="M9 30 50 53 91 30v9L50 62 9 39Z" fill="#b7a6da" stroke="#584768"/><path d="m9 30 41-24 41 24-41 23Z" fill="'+color+'" stroke="#584768"/><text x="50" y="36" text-anchor="middle" font-size="17" font-weight="700">'+(i+1)+'</text></svg>';
+     button.innerHTML='<svg viewBox="0 0 100 65" aria-hidden="true"><path d="M9 30 50 53 91 30v9L50 62 9 39Z" class="tile-side"/><path d="m9 30 41-24 41 24-41 23Z" class="tile-face"/><text x="50" y="36" text-anchor="middle" font-size="17" font-weight="700">'+(i+1)+'</text></svg>';
      const label=document.createElement('span');label.textContent=lesson.title;button.append(label);
      button.onclick=()=>{mapping=false;practice=false;topic=i;step=0;paint();};return button;
    }));
@@ -270,6 +271,7 @@ canvas.onpointermove=e=>{
 };
 canvas.onlostpointercapture=()=>{drag=null;};
 new ResizeObserver(draw).observe(canvas);
+addEventListener('resize',draw);
 paint();
 </script>
 </html>

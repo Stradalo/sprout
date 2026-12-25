@@ -50,7 +50,9 @@ function renderSketch(task) {
   $('taskCaption').textContent=diagram.caption;
   $('taskCanvas').setAttribute('aria-label',diagram.caption);
 }
-new ResizeObserver(()=>{if(pool) renderSketch(pool[index]);}).observe($('taskCanvas'));
+const redrawSketch=()=>{if(pool) renderSketch(pool[index]);};
+new ResizeObserver(redrawSketch).observe($('taskCanvas'));
+addEventListener('resize',redrawSketch);
 const topic = new URLSearchParams(location.search).get('topic');
 if (Object.hasOwn(topics,topic)) $('topic').value=topic;
 filter();

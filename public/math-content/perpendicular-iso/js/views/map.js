@@ -8,7 +8,7 @@ window.Views = window.Views || {};
     const pos = LESSONS.map((_, k) => { const r = Math.floor(k / cols), c0 = k % cols, c = r % 2 ? cols - 1 - c0 : c0; return [c * cw + (r % 2 ? cw / 2 : 0), r * ch]; });
     const nextIdx = LESSONS.findIndex(l => Store.lessonPct(l.id) < 1);
     let s = '';
-    for (let k = 1; k < pos.length; k++) s += `<line x1="${pos[k - 1][0]}" y1="${pos[k - 1][1]}" x2="${pos[k][0]}" y2="${pos[k][1]}" class="s-mut" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+    for (let k = 1; k < pos.length; k++) s += `<line x1="${pos[k - 1][0]}" y1="${pos[k - 1][1] + (k % cols ? 0 : th / 2 + 20 + fs)}" x2="${pos[k][0]}" y2="${pos[k][1]}" class="s-mut" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/>`;
     const order = LESSONS.map((l, k) => k).sort((a, b) => pos[a][1] - pos[b][1]);
     order.forEach(k => {
       const L = LESSONS[k], [x, y] = pos[k], pc = Store.lessonPct(L.id), dz = pc >= 1 ? 26 : pc > 0 ? 18 : 12;
@@ -39,12 +39,12 @@ window.Views = window.Views || {};
     main.innerHTML = `
       <section class="hero">
         <div class="intro">
-          <div class="kicker">${SECTION.code} · ${SECTION.quarter} · ${SECTION.hours} ч · ${SECTION.lessons}</div>
-          <h1 style="margin:8px 0 12px">Перпендикулярность прямых и плоскостей</h1>
+          <div class="kicker standalone-title">${SECTION.code} · ${SECTION.quarter} · ${SECTION.hours} ч · ${SECTION.lessons}</div>
+          <h1 class="standalone-title">Перпендикулярность прямых и плоскостей</h1>
           <p>Изометрический тренажёр-справочник: 14 островов с интерактивными 3D-сценами, ${PROBLEMS.length} задач из учебника и сборника, шпаргалки, песочница-конструктор и рефлексия по методу Фейнмана. Все 13 целей обучения — на карте ниже.</p>
           <div class="row" style="margin-top:14px">
-            <a class="btn pri" href="#lesson-${next.id}">▶ ${lessonsDone ? 'Продолжить' : 'Начать'}: урок ${LESSONS.indexOf(next) + 1}</a>
-            <a class="btn" href="#sandbox">⬡ Песочница</a>
+            <a class="btn pri" href="#lesson-${next.id}">${lessonsDone ? 'Продолжить' : 'Начать'}: урок ${LESSONS.indexOf(next) + 1}</a>
+            <a class="btn" href="#sandbox">Песочница</a>
           </div>
           <div class="stats">
             <div class="card stat"><b>${st.xp}</b><span>XP · ${Iso.esc(r.name)}</span></div>

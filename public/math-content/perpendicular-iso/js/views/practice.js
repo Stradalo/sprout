@@ -18,7 +18,7 @@ window.Views = window.Views || {};
       ${P.fig ? `<div class="fig" data-fig="${i}"></div>` : ''}
       ${ansUI}
       <div class="fb"></div>
-      <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-hint>💡 Подсказка</button><button class="btn sm ghost" data-sol>Решение</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-hint>Подсказка</button><button class="btn sm ghost" data-sol>Решение</button></div>
       <div class="sol" hidden></div>
       ${solved || h === 'sol' ? `<p class="small muted" style="margin:8px 0 0">Ответ: <b class="mono">${esc(exact)}</b></p>` : ''}
     </article>`;

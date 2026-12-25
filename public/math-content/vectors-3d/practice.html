@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Задачи · Vector Quest</title>
-<link rel="stylesheet" href="./style.css?v=3">
+<title>Задачи · Векторы в пространстве</title>
+<style>@import url("./style.css?v=3") layer(lesson);</style>
+<link rel="stylesheet" href="/math-content/sprout-theme.css">
+<link rel="stylesheet" href="/math-content/sprout-lessons.css">
+<script src="/math-content/sprout-plot.js"></script>
 <script defer src="./tasks.js?v=3"></script>
 <script defer src="./diagrams.js?v=3"></script>
 <script defer src="./practice.js?v=3"></script>
-<link rel="stylesheet" href="/math-content/sprout-theme.css">
 <script defer src="/math-content/sprout-links.js"></script>
 </head>
-<body><header><a class="brand" href="./index.html">◇ VECTOR QUEST</a><nav aria-label="Разделы"><a href="./index.html">Лаборатория</a><a href="./theory.html">Теория</a><a href="./practice.html" aria-current="page">Задачи</a></nav></header><main><section id="practice"><h2>Практика</h2><p class="section-intro">Выбери тему и реши задачу. Примеры с координатами можно сразу открыть в лаборатории.</p>
+<body><header><a class="brand standalone-title" href="./index.html">Векторы</a><nav aria-label="Разделы"><a href="./index.html">Лаборатория</a><a href="./theory.html">Теория</a><a href="./practice.html" aria-current="page">Задачи</a></nav></header><main><section id="practice"><h2>Практика</h2><p class="section-intro">Выбери тему и реши задачу. Примеры с координатами можно сразу открыть в лаборатории.</p>
 <div class="practice">
 <div class="toolbar"><label>Тема <select id="topic"><option value="all">Все темы</option></select></label><button id="next">Следующая →</button></div>
 <p id="counter" class="eyebrow"></p><h3 id="question"></h3><figure class="diagram"><canvas id="taskCanvas" role="img" aria-label="Эскиз к задаче"></canvas><figcaption id="taskCaption"></figcaption></figure><button id="inLab">Открыть данные в лаборатории ↗</button>

@@ -111,7 +111,7 @@ legend{font-weight:700}
 .reflection-form button{justify-self:start}
 .reflection-form textarea{min-height:84px;resize:vertical;font:inherit}
 .reflection-prompt{background:var(--lavender);padding:.7rem;border-radius:8px;margin:0}
-.reflection-prompt span{display:block}
+.reflection-prompt>span{display:block}
 .mission{background:#fff8ee;margin-bottom:1rem}
 .mission [role=status]{margin:.55rem 0 0;color:var(--muted)}
 .lesson-guide{padding-top:1.05rem}

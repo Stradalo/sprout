@@ -132,13 +132,13 @@
       if (r === null) { feedback.textContent = 'Сначала введи ответ.'; feedback.className = 'result'; return; }
       if (!answered) { tried++; if (r) solved++; answered = true; }
       if (r) {
-        feedback.innerHTML = '✅ Верно! Финишный флаг 🏁 Ответ: \\(' + answerTex(current) + '\\)';
+        feedback.innerHTML = 'Верно! Ответ: \\(' + answerTex(current) + '\\)';
         feedback.className = 'result ok';
       } else {
-        feedback.textContent = '❌ Пока не так. Открой подсказку и попробуй ещё раз.';
+        feedback.textContent = 'Пока не так. Открой подсказку и попробуй ещё раз.';
         feedback.className = 'result bad';
       }
-      if (score) score.textContent = 'Круги: ' + solved + ' из ' + tried;
+      if (score) score.textContent = 'Решено: ' + solved + ' из ' + tried;
       typeset(feedback);
     }
     document.getElementById('new-task').addEventListener('click', next);
@@ -212,30 +212,29 @@
       function py(y) { return h - pad - (y - Y0) / (Y1 - Y0) * (h - 2 * pad); }
       ctx.clearRect(0, 0, w, h);
       // сетка
-      ctx.strokeStyle = '#eee3cf'; ctx.lineWidth = 1;
+      ctx.strokeStyle = plotColor('grid'); ctx.lineWidth = 1;
       for (var gx = X0; gx <= X1; gx++) { ctx.beginPath(); ctx.moveTo(px(gx), py(Y0)); ctx.lineTo(px(gx), py(Y1)); ctx.stroke(); }
       for (var gy = 0; gy <= 5; gy++) { ctx.beginPath(); ctx.moveTo(px(X0), py(gy)); ctx.lineTo(px(X1), py(gy)); ctx.stroke(); }
       // оси
-      ctx.strokeStyle = '#151820'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = plotColor('ink'); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(px(X0), py(0)); ctx.lineTo(px(X1), py(0)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(px(0), py(Y0)); ctx.lineTo(px(0), py(Y1)); ctx.stroke();
-      ctx.fillStyle = '#606775'; ctx.font = '12px system-ui, sans-serif';
+      ctx.fillStyle = plotColor('text'); ctx.font = plotFont(12);
       for (var t = 1; t <= 4; t++) ctx.fillText(String(t), px(t) - 3, py(0) + 15);
       for (var s = 1; s <= 5; s++) ctx.fillText(String(s), px(0) - 14, py(s) + 4);
       // график y = x + 1 с выколотой точкой
-      ctx.strokeStyle = '#1f4e79'; ctx.lineWidth = 3;
+      ctx.strokeStyle = plotColor('blue'); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(px(X0), py(X0 + 1)); ctx.lineTo(px(X1), py(X1 + 1)); ctx.stroke();
-      ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(px(2), py(3), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = plotColor('bg'); ctx.beginPath(); ctx.arc(px(2), py(3), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       // значение f(2) = 1
-      ctx.fillStyle = '#c62828'; ctx.beginPath(); ctx.arc(px(2), py(1), 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = plotColor('red'); ctx.beginPath(); ctx.arc(px(2), py(1), 6, 0, 2 * Math.PI); ctx.fill();
       ctx.fillText('f(2) = 1', px(2) + 10, py(1) + 4);
       // уровень 3
-      ctx.setLineDash([5, 5]); ctx.strokeStyle = '#c62828'; ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = plotColor('red'); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(px(0), py(3)); ctx.lineTo(px(2), py(3)); ctx.stroke(); ctx.setLineDash([]);
       // машинка
       var xv = slider.value / 100, yv = xv === 2 ? 1 : xv + 1;
-      ctx.font = '24px system-ui, sans-serif'; ctx.fillText('🏎️', px(xv) - 14, py(yv) - 8);
-      ctx.fillStyle = '#f1c232'; ctx.beginPath(); ctx.arc(px(xv), py(yv), 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = plotColor('gold'); ctx.beginPath(); ctx.arc(px(xv), py(yv), 5, 0, 2 * Math.PI); ctx.fill();
       out.textContent = xv.toFixed(2);
       text.textContent = xv === 2
         ? 'x = 2: значение функции f(2) = 1, но предел при x → 2 равен 3. Предел ≠ значение!'
@@ -261,7 +260,7 @@
       begin: function () {
         size(); ctx.clearRect(0, 0, w, h);
         var sx = view.stepX || step(view.x1 - view.x0), sy = view.stepY || step(view.y1 - view.y0);
-        ctx.lineWidth = 1; ctx.strokeStyle = '#eee3cf'; ctx.fillStyle = '#606775'; ctx.font = '11px system-ui, sans-serif';
+        ctx.lineWidth = 1; ctx.strokeStyle = plotColor('grid'); ctx.fillStyle = plotColor('text'); ctx.font = plotFont(11);
         for (var gx = Math.ceil(view.x0 / sx) * sx; gx <= view.x1; gx += sx) {
           ctx.beginPath(); ctx.moveTo(px(gx), py(view.y0)); ctx.lineTo(px(gx), py(view.y1)); ctx.stroke();
           if (Math.abs(gx) > 1e-9) ctx.fillText(+gx.toFixed(2), px(gx) - 6, Math.min(Math.max(py(0) + 13, 12), h - 4));
@@ -270,7 +269,7 @@
           ctx.beginPath(); ctx.moveTo(px(view.x0), py(gy)); ctx.lineTo(px(view.x1), py(gy)); ctx.stroke();
           if (Math.abs(gy) > 1e-9) ctx.fillText(+gy.toFixed(2), Math.min(Math.max(px(0) + 4, 2), w - 30), py(gy) - 2);
         }
-        ctx.strokeStyle = '#151820'; ctx.lineWidth = 1.4;
+        ctx.strokeStyle = plotColor('ink'); ctx.lineWidth = 1.4;
         if (view.y0 < 0 && view.y1 > 0) { ctx.beginPath(); ctx.moveTo(px(view.x0), py(0)); ctx.lineTo(px(view.x1), py(0)); ctx.stroke(); }
         if (view.x0 < 0 && view.x1 > 0) { ctx.beginPath(); ctx.moveTo(px(0), py(view.y0)); ctx.lineTo(px(0), py(view.y1)); ctx.stroke(); }
       },
@@ -290,16 +289,16 @@
         ctx.stroke(); ctx.restore();
       },
       vline: function (a, color) {
-        ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = color || '#c62828'; ctx.lineWidth = 2;
+        ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = color || plotColor('red'); ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(px(a), py(view.y0)); ctx.lineTo(px(a), py(view.y1)); ctx.stroke(); ctx.restore();
       },
       dot: function (x, y, color, hollow, r) {
         ctx.save(); ctx.beginPath(); ctx.arc(px(x), py(y), r || 6, 0, 2 * Math.PI);
-        if (hollow) { ctx.fillStyle = 'white'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke(); }
+        if (hollow) { ctx.fillStyle = plotColor('bg'); ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke(); }
         else { ctx.fillStyle = color; ctx.fill(); }
         ctx.restore();
       },
-      label: function (text, x, y, color) { ctx.save(); ctx.fillStyle = color || '#151820'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillText(text, px(x), py(y)); ctx.restore(); }
+      label: function (text, x, y, color) { ctx.save(); ctx.fillStyle = color || plotColor('ink'); ctx.font = plotFont(13, 600); ctx.fillText(text, px(x), py(y)); ctx.restore(); }
     };
     return api;
   }
@@ -319,23 +318,22 @@
       out.textContent = x.toFixed(2);
       // график sin x / x
       p1.begin();
-      p1.fn(function () { return 1; }, '#c62828', 1.5, [6, 6]);
-      p1.fn(sinc, '#1f4e79', 3);
-      p1.dot(0, 1, '#1f4e79', true);
-      p1.label('y = 1', 6.8, 1.08, '#c62828');
-      p1.dot(x, sinc(x), '#f1c232', false, 7);
-      p1.ctx.font = '22px system-ui'; p1.ctx.fillText('🏎️', p1.px(x) - 12, p1.py(sinc(x)) - 10);
+      p1.fn(function () { return 1; }, plotColor('red'), 1.5, [6, 6]);
+      p1.fn(sinc, plotColor('blue'), 3);
+      p1.dot(0, 1, plotColor('blue'), true);
+      p1.label('y = 1', 6.8, 1.08, plotColor('red'));
+      p1.dot(x, sinc(x), plotColor('gold'), false, 7);
       text.textContent = 'x = ' + x.toFixed(2) + ':  sin x / x = ' + sinc(x).toFixed(4) +
         (Math.abs(x) <= 0.3 ? ' — почти 1!' : '. Подвинь ползунок ближе к нулю.');
       // sin x и x
       p2.begin();
-      p2.fn(function (t) { return t; }, '#8a8f99', 2, [6, 5]);
-      p2.fn(Math.sin, '#c62828', 3);
-      p2.label('y = x', 1.15, 1.45, '#606775'); p2.label('y = sin x', 1.2, 0.72, '#c62828');
+      p2.fn(function (t) { return t; }, plotColor('axis'), 2, [6, 5]);
+      p2.fn(Math.sin, plotColor('red'), 3);
+      p2.label('y = x', 1.15, 1.45, plotColor('text')); p2.label('y = sin x', 1.2, 0.72, plotColor('red'));
       var xs = Math.max(-2.2, Math.min(2.2, x));
-      p2.ctx.save(); p2.ctx.strokeStyle = '#1f4e79'; p2.ctx.lineWidth = 2;
+      p2.ctx.save(); p2.ctx.strokeStyle = plotColor('blue'); p2.ctx.lineWidth = 2;
       p2.ctx.beginPath(); p2.ctx.moveTo(p2.px(xs), p2.py(Math.sin(xs))); p2.ctx.lineTo(p2.px(xs), p2.py(xs)); p2.ctx.stroke(); p2.ctx.restore();
-      p2.dot(xs, Math.sin(xs), '#c62828', false, 5); p2.dot(xs, xs, '#606775', false, 5);
+      p2.dot(xs, Math.sin(xs), plotColor('red'), false, 5); p2.dot(xs, xs, plotColor('text'), false, 5);
       // единичная окружность
       drawCircle(Math.max(Math.min(Math.abs(x), 1.05), 0.02));
     }
@@ -345,29 +343,29 @@
       var R = Math.min(w * 0.45, h * 0.5), ox = w * 0.12, oy = h * 0.9;
       function X(u) { return ox + u * R; } function Y(v) { return oy - v * R; }
       var tg = Math.tan(a);
-      ctx.lineWidth = 1.3; ctx.strokeStyle = '#151820';
+      ctx.lineWidth = 1.3; ctx.strokeStyle = plotColor('ink');
       ctx.beginPath(); ctx.moveTo(X(-0.1), Y(0)); ctx.lineTo(X(1.45), Y(0)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(X(0), Y(-0.1)); ctx.lineTo(X(0), Y(1.9)); ctx.stroke();
-      ctx.strokeStyle = '#c9c2b4'; ctx.beginPath(); ctx.arc(X(0), Y(0), R, -Math.PI / 2 - 0.05, 0.05); ctx.stroke();
+      ctx.strokeStyle = plotColor('axis'); ctx.beginPath(); ctx.arc(X(0), Y(0), R, -Math.PI / 2 - 0.05, 0.05); ctx.stroke();
       // сектор
       ctx.fillStyle = '#1f4e7922'; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.arc(X(0), Y(0), R, -a, 0); ctx.closePath(); ctx.fill();
       // большой треугольник
-      ctx.strokeStyle = '#2e7d32'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(1), Y(0)); ctx.lineTo(X(1), Y(tg)); ctx.stroke();
+      ctx.strokeStyle = plotColor('green'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(1), Y(0)); ctx.lineTo(X(1), Y(tg)); ctx.stroke();
       ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(tg)); ctx.stroke();
       // дуга x
-      ctx.strokeStyle = '#1f4e79'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(0), Y(0), R, -a, 0); ctx.stroke();
+      ctx.strokeStyle = plotColor('blue'); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(0), Y(0), R, -a, 0); ctx.stroke();
       // sin x
-      ctx.strokeStyle = '#c62828'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(Math.cos(a)), Y(0)); ctx.lineTo(X(Math.cos(a)), Y(Math.sin(a))); ctx.stroke();
-      ctx.strokeStyle = '#151820'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(Math.cos(a)), Y(Math.sin(a))); ctx.stroke();
-      ctx.font = 'bold 13px system-ui, sans-serif';
-      ctx.fillStyle = '#151820'; ctx.fillText('O', X(0) - 14, Y(0) + 14); ctx.fillText('1', X(1) - 4, Y(0) + 16);
+      ctx.strokeStyle = plotColor('red'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(Math.cos(a)), Y(0)); ctx.lineTo(X(Math.cos(a)), Y(Math.sin(a))); ctx.stroke();
+      ctx.strokeStyle = plotColor('ink'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(Math.cos(a)), Y(Math.sin(a))); ctx.stroke();
+      ctx.font = plotFont(13, 600);
+      ctx.fillStyle = plotColor('ink'); ctx.fillText('O', X(0) - 14, Y(0) + 14); ctx.fillText('1', X(1) - 4, Y(0) + 16);
       // легенда в левом верхнем углу
       var lx = (w - X(1) > 130) ? X(1) + 12 : 8, ly = (w - X(1) > 130) ? Y(1.3) : 18;
-      ctx.fillStyle = '#151820'; ctx.fillText('угол x = ' + a.toFixed(2) + ' рад', lx, ly);
-      ctx.fillStyle = '#c62828'; ctx.fillText('sin x = ' + Math.sin(a).toFixed(3), lx, ly + 18);
-      ctx.fillStyle = '#1f4e79'; ctx.fillText('дуга = x = ' + a.toFixed(3), lx, ly + 36);
-      ctx.fillStyle = '#2e7d32'; ctx.fillText('tg x = ' + Math.tan(a).toFixed(3), lx, ly + 54);
-      ctx.fillStyle = '#151820'; ctx.fillText('sin x / x = ' + (Math.sin(a) / a).toFixed(4), lx, ly + 76);
+      ctx.fillStyle = plotColor('ink'); ctx.fillText('угол x = ' + a.toFixed(2) + ' рад', lx, ly);
+      ctx.fillStyle = plotColor('red'); ctx.fillText('sin x = ' + Math.sin(a).toFixed(3), lx, ly + 18);
+      ctx.fillStyle = plotColor('blue'); ctx.fillText('дуга = x = ' + a.toFixed(3), lx, ly + 36);
+      ctx.fillStyle = plotColor('green'); ctx.fillText('tg x = ' + Math.tan(a).toFixed(3), lx, ly + 54);
+      ctx.fillStyle = plotColor('ink'); ctx.fillText('sin x / x = ' + (Math.sin(a) / a).toFixed(4), lx, ly + 76);
     }
     slider.addEventListener('input', draw);
     window.addEventListener('resize', draw);
@@ -411,14 +409,14 @@
       if (cur.v.some(function (a) { return Math.abs(x - a) < 1e-6; })) x += 0.01;
       out.textContent = x.toFixed(2);
       plot.begin();
-      cur.v.forEach(function (a) { plot.vline(a); plot.label('x = ' + a, a + 0.15, v.y1 - (v.y1 - v.y0) * 0.06, '#c62828'); });
+      cur.v.forEach(function (a) { plot.vline(a); plot.label('x = ' + a, a + 0.15, v.y1 - (v.y1 - v.y0) * 0.06, plotColor('red')); });
       cur.lines.forEach(function (l) {
-        plot.fn(function (t) { return l.k * t + l.b; }, '#c62828', 2, [7, 6]);
-        var lx = v.x1 - (v.x1 - v.x0) * 0.25; plot.label(l.name, lx, Math.min(l.k * lx + l.b, v.y1 * 0.9) + (v.y1 - v.y0) * 0.04, '#c62828');
+        plot.fn(function (t) { return l.k * t + l.b; }, plotColor('red'), 2, [7, 6]);
+        var lx = v.x1 - (v.x1 - v.x0) * 0.25; plot.label(l.name, lx, Math.min(l.k * lx + l.b, v.y1 * 0.9) + (v.y1 - v.y0) * 0.04, plotColor('red'));
       });
-      plot.fn(cur.f, '#1f4e79', 3, null, cur.v);
+      plot.fn(cur.f, plotColor('blue'), 3, null, cur.v);
       var y = cur.f(x);
-      if (isFinite(y)) { plot.dot(x, Math.max(Math.min(y, v.y1), v.y0), '#f1c232', false, 7); }
+      if (isFinite(y)) { plot.dot(x, Math.max(Math.min(y, v.y1), v.y0), plotColor('gold'), false, 7); }
       var l = cur.lines[0], ya = l.k * x + l.b;
       text.textContent = 'f(' + x.toFixed(2) + ') = ' + (isFinite(y) ? y.toFixed(3) : '—') + ';  на асимптоте ' + l.name.split(' = ')[0] + ' = ' + ya.toFixed(3) +
         ';  разница = ' + (isFinite(y) ? Math.abs(y - ya).toFixed(3) : '—') + '. Уведи x подальше — разница уменьшается.';

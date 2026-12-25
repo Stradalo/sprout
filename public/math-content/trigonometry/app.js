@@ -1,6 +1,9 @@
 const $ = id => document.getElementById(id);
 const P = Math.PI;
-const blue = "#2456b4", gold = "#a66b00";
+let blue, gold;
+function readColors() { blue = plotColor("blue"); gold = plotColor("gold"); }
+readColors();
+addEventListener("resize", readColors);
 const specs = {
   sin: {inv:"arcsin", f:Math.sin, g:Math.asin, limits:[-P/2,P/2], range:"[−π/2; π/2]", period:2*P},
   cos: {inv:"arccos", f:Math.cos, g:Math.acos, limits:[0,P], range:"[0; π]", period:2*P},
@@ -31,9 +34,9 @@ function chart(id, lo, hi, bottom, top, square=false, axis=["x","y"]) {
     ctx.stroke();ctx.setLineDash([]);
   };
   const dot=(x,y,color,filled=true)=>{
-    ctx.beginPath();ctx.arc(X(x),Y(y),5,0,2*P);ctx.fillStyle=filled?color:"white";ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(X(x),Y(y),5,0,2*P);ctx.fillStyle=filled?color:plotColor("bg");ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
   };
-  const label=(x,y,t,dx=0,dy=0)=>{ctx.fillStyle="#425271";ctx.font="12px system-ui";ctx.fillText(t,X(x)+dx,Y(y)+dy);};
+  const label=(x,y,t,dx=0,dy=0)=>{ctx.fillStyle=plotColor("text");ctx.font=plotFont(12);ctx.fillText(t,X(x)+dx,Y(y)+dy);};
   const curve=(fn,a,b,color,width=2)=>{
     if(b<=a)return;
     let pts=[];
@@ -44,7 +47,7 @@ function chart(id, lo, hi, bottom, top, square=false, axis=["x","y"]) {
     }
     line(pts,color,width);
   };
-  line([[lo,0],[hi,0]],"#a8b4ca",1);line([[0,bottom],[0,top]],"#a8b4ca",1);
+  line([[lo,0],[hi,0]],plotColor("axis"),1);line([[0,bottom],[0,top]],plotColor("axis"),1);
   label(hi,0,axis[0],4,-6);label(0,top,axis[1],5,0);
   return {line,dot,curve,label};
 }
@@ -79,7 +82,7 @@ function inverse(){
   if(stage===0) direct(c,s,-extent,extent,blue);
   else c.curve(s.f,lo+(bounded(s)?0:1e-7),hi-(bounded(s)?0:1e-7),blue,3);
   if(stage===2){
-    c.line([[-extent,-extent],[extent,extent]],"#96a0b2",1,[5,5]);
+    c.line([[-extent,-extent],[extent,extent]],plotColor("axis"),1,[5,5]);
     c.curve(inverseAngle,bounded(s)?-1:-extent,bounded(s)?1:extent,gold,3);
   } else c.line([[-extent,a],[extent,a]],gold,1.5,[5,4]);
   if(!valid) {
@@ -97,7 +100,7 @@ function inverse(){
   }else{
     const b=inverseAngle(a);
     c.dot(b,a,blue);
-    if(stage===2){c.line([[a,b],[b,a]],"#65738c",1,[4,4]);c.dot(a,b,gold);}
+    if(stage===2){c.line([[a,b],[b,a]],plotColor("axis"),1,[4,4]);c.dot(a,b,gold);}
     const value=angle(b);
     $("inverse-result").textContent=stage===1?"На выбранной ветви угол один: "+value+".":s.inv+" при a = "+num(a)+": "+value+" рад.";
   }
@@ -187,8 +190,8 @@ function circleRule(kind,a) {
 function drawUnitCircle(id,kind,a,angles,{branch=null,pieces=null}={}) {
   if(!$(id))return;
   const c=chart(id,-1.27,1.27,-1.24,1.24,true,["u","v"]);
-  const s=specs[kind], levelColor="#a55c17";
-  c.line(arcPoints(0,2*P),"#9aabbe",1.5);
+  const s=specs[kind], levelColor=plotColor("gold");
+  c.line(arcPoints(0,2*P),plotColor("axis"),1.5);
   [[1,0,"1",3,15],[-1,0,"−1",-12,15],[0,1,"1",5,-4],[0,-1,"−1",5,14]].forEach(mark=>c.label(...mark));
   if(branch) {
     c.line(arcPoints(...branch),blue,4);
@@ -220,7 +223,7 @@ function drawUnitCircle(id,kind,a,angles,{branch=null,pieces=null}={}) {
     angles.forEach((t,i)=>{
       const [x,y]=circlePoint(t);
       c.line([[0,0],[x,y]],levelColor,2);
-      c.line([[x,0],[x,y],[0,y]],"#7e91a4",1,[3,3]);
+      c.line([[x,0],[x,y],[0,y]],plotColor("axis"),1,[3,3]);
       c.dot(x,y,levelColor);
       c.label(x,y,"P"+(i+1),x>=0?6:-21,y>=0?-7:15);
     });
@@ -231,8 +234,8 @@ function plot(prefix,inequality) {
   if (!Number.isFinite(a)) return;
   $(prefix+"-value").textContent=num(a);$(prefix+"-shift").textContent=k;
   const lo=-6*P,hi=6*P,c=chart(prefix+"-graph",lo,hi,Math.min(-3.65,a-.2),Math.max(3.2,a+.2));
-  for(let n=-6;n<=6;n+=($(prefix+"-graph").clientWidth<460?3:2)){c.line([[n*P,-.12],[n*P,.12]],"#8591a8",1);c.label(n*P,0,angle(n*P),-11,17);}
-  poles(s,lo,hi).forEach(x=>c.line([[x,-3.65],[x,3.2]],"#b7bfce",1,[3,4]));
+  for(let n=-6;n<=6;n+=($(prefix+"-graph").clientWidth<460?3:2)){c.line([[n*P,-.12],[n*P,.12]],plotColor("axis"),1);c.label(n*P,0,angle(n*P),-11,17);}
+  poles(s,lo,hi).forEach(x=>c.line([[x,-3.65],[x,3.2]],plotColor("axis"),1,[3,4]));
   direct(c,s,lo,hi,blue);
   c.line([[lo,a],[hi,a]],gold,1.5,[5,4]);
   if(!inequality) {
@@ -260,9 +263,9 @@ function plot(prefix,inequality) {
     ?" Синяя дуга соответствует углам, которые подходят. Закрашенный конец входит, пустой — исключён."
     :" Подходящих точек на окружности нет.");
   const y=-2.85;
-  c.line([[lo,y],[hi,y]],"#b3bccd",1);
+  c.line([[lo,y],[hi,y]],plotColor("axis"),1);
   for(let j=-12;j<=12;j++) for(const [l,r,lc,rc] of pieces){
-    const a0=l+j*s.period,b0=r+j*s.period,color=j===k?blue:"#a1b5dd";
+    const a0=l+j*s.period,b0=r+j*s.period,color=j===k?blue:plotColor("faint");
     if(b0<lo||a0>hi)continue;
     c.line([[Math.max(a0,lo),y],[Math.min(b0,hi),y]],color,5);
     if(a0>=lo)c.dot(a0,y,color,lc);
@@ -303,10 +306,10 @@ function renderTriangle(){
   const used=new Map([[legs[0][0],blue],[legs[1][0],gold]]);
   function side(x1,y1,x2,y2,key){
     ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
-    ctx.lineWidth=used.has(key)?3:1.5;ctx.strokeStyle=used.get(key)||"#8793a4";ctx.stroke();
+    ctx.lineWidth=used.has(key)?3:1.5;ctx.strokeStyle=used.get(key)||plotColor("axis");ctx.stroke();
   }
   ctx.beginPath();ctx.moveTo(left,bottom);ctx.lineTo(right,bottom);ctx.lineTo(right,top);ctx.closePath();
-  ctx.fillStyle="#eaf1f6";ctx.fill();
+  ctx.fillStyle=plotColor("grid");ctx.fill();
   side(left,bottom,right,bottom,"b");
   side(right,bottom,right,top,"a");
   side(left,bottom,right,top,"c");
@@ -314,8 +317,8 @@ function renderTriangle(){
   side(right-square,bottom,right-square,bottom-square,"");
   side(right-square,bottom-square,right,bottom-square,"");
   const radius=Math.min(27,dx*.56);
-  ctx.beginPath();ctx.arc(left,bottom,radius,-theta,0);ctx.strokeStyle="#a93815";ctx.stroke();
-  ctx.font="600 14px system-ui";ctx.fillStyle="#25334a";
+  ctx.beginPath();ctx.arc(left,bottom,radius,-theta,0);ctx.strokeStyle=plotColor("red");ctx.stroke();
+  ctx.font=plotFont(14, 600);ctx.fillStyle=plotColor("ink");
   ctx.fillText("θ",Math.min(right-4,left+radius+3),bottom-5);
   ctx.fillText("a",right+8,(bottom+top)/2+4);
   ctx.fillText("b",(left+right)/2-4,bottom+18);
@@ -332,8 +335,8 @@ function renderAngleCircle(){
   const theta=degree*P/180;
   const [u,v]=circlePoint(theta);
   const c=chart("angle-circle-diagram",-1.27,1.27,-1.24,1.24,true,["u","v"]);
-  c.line(arcPoints(0,2*P),"#9aabbe",1.5);
-  c.line([[0,0],[u,0],[u,v]],"#7e91a4",2,[4,3]);
+  c.line(arcPoints(0,2*P),plotColor("axis"),1.5);
+  c.line([[0,0],[u,0],[u,v]],plotColor("axis"),2,[4,3]);
   c.line([[0,0],[u,v]],blue,2.5);
   c.line(arcPoints(0,theta).map(([x,y])=>[.28*x,.28*y]),gold,2.5);
   c.dot(u,v,gold);

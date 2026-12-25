@@ -70,19 +70,19 @@ DEMOS.tree = (host) => {
     const x0 = 40, x1 = 280, x2 = 520;
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto">`;
     const rootY = H / 2;
-    s += `<circle cx="${x0}" cy="${rootY}" r="14" fill="#1E2A44"/><text x="${x0}" y="${rootY + 32}" text-anchor="middle" font-size="13" fill="#4A5568">старт</text>`;
+    s += `<circle cx="${x0}" cy="${rootY}" r="14" fill="var(--sprout-ink)"/><text x="${x0}" y="${rootY + 32}" text-anchor="middle" font-size="13" fill="var(--sprout-muted)">старт</text>`;
     if (mode === 'and') {
       for (let i = 0; i < m; i++) {
         const yMid = 15 + (i * n + n / 2) * rowH;
         const onPath = hi >= 0 && Math.floor(hi / n) === i;
-        s += `<path d="M${x0} ${rootY} C ${x0 + 120} ${rootY}, ${x1 - 120} ${yMid}, ${x1} ${yMid}" stroke="${onPath ? '#B84A12' : '#9AA3B5'}" stroke-width="${onPath ? 4 : 2}" fill="none"/>`;
+        s += `<path d="M${x0} ${rootY} C ${x0 + 120} ${rootY}, ${x1 - 120} ${yMid}, ${x1} ${yMid}" stroke="${onPath ? 'var(--sprout-accent)' : 'var(--plot-axis)'}" stroke-width="${onPath ? 4 : 2}" fill="none"/>`;
         for (let j = 0; j < n; j++) {
           const id = i * n + j, y = 15 + (id + 0.5) * rowH, on = id === hi, done = hi >= id;
-          s += `<path d="M${x1} ${yMid} C ${x1 + 100} ${yMid}, ${x2 - 100} ${y}, ${x2} ${y}" stroke="${on ? '#B84A12' : '#C9CFDB'}" stroke-width="${on ? 4 : 2}" fill="none"/>`;
-          s += `<rect x="${x2}" y="${y - 13}" width="220" height="26" rx="13" fill="${on ? '#B84A12' : done ? '#FCE3D3' : '#F7F5EF'}" stroke="#E2DED3"/>`;
-          s += `<text x="${x2 + 12}" y="${y + 5}" font-size="14" font-weight="700" fill="${on ? '#fff' : '#1E2A44'}">${id + 1}. ${SOUPS[i]} + ${SAL[j]}</text>`;
+          s += `<path d="M${x1} ${yMid} C ${x1 + 100} ${yMid}, ${x2 - 100} ${y}, ${x2} ${y}" stroke="${on ? 'var(--sprout-accent)' : 'var(--sprout-strong-line)'}" stroke-width="${on ? 4 : 2}" fill="none"/>`;
+          s += `<rect x="${x2}" y="${y - 13}" width="220" height="26" rx="13" fill="${on ? 'var(--sprout-brand)' : done ? 'var(--sprout-soft)' : 'var(--sprout-raised)'}" stroke="var(--sprout-line)"/>`;
+          s += `<text x="${x2 + 12}" y="${y + 5}" font-size="14" font-weight="700" fill="${on ? 'var(--sprout-on-brand)' : 'var(--sprout-ink)'}">${id + 1}. ${SOUPS[i]} + ${SAL[j]}</text>`;
         }
-        s += `<rect x="${x1 - 56}" y="${yMid - 15}" width="112" height="30" rx="15" fill="#DCE6FA" stroke="#2D5BBF"/><text x="${x1}" y="${yMid + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2A44">${SOUPS[i]}</text>`;
+        s += `<rect x="${x1 - 56}" y="${yMid - 15}" width="112" height="30" rx="15" fill="var(--sprout-raised)" stroke="var(--sprout-strong-line)"/><text x="${x1}" y="${yMid + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--sprout-ink)">${SOUPS[i]}</text>`;
       }
       eq.innerHTML = `<span class="hl">${m}</span> первых · <span class="hl">${n}</span> вторых = <span class="hl">${m * n}</span> обедов`;
       setCount(cnt, Math.max(hi + 1, 0), m * n, 'обед');
@@ -90,9 +90,9 @@ DEMOS.tree = (host) => {
       const items = [...SOUPS.slice(0, m).map((t) => [t, 'первое']), ...SAL.slice(0, n).map((t) => [t, 'второе'])];
       items.forEach(([t, g], id) => {
         const y = 15 + (id + 0.5) * rowH, on = id === hi;
-        s += `<path d="M${x0} ${rootY} C ${x0 + 160} ${rootY}, ${x1 - 60} ${y}, ${x1 + 60} ${y}" stroke="${on ? '#B84A12' : '#C9CFDB'}" stroke-width="${on ? 4 : 2}" fill="none"/>`;
-        s += `<rect x="${x1 + 60}" y="${y - 13}" width="250" height="26" rx="13" fill="${on ? '#B84A12' : g === 'первое' ? '#DCE6FA' : '#FCE3D3'}"/>`;
-        s += `<text x="${x1 + 72}" y="${y + 5}" font-size="14" font-weight="700" fill="${on ? '#fff' : '#1E2A44'}">${id + 1}. ${t} (${g})</text>`;
+        s += `<path d="M${x0} ${rootY} C ${x0 + 160} ${rootY}, ${x1 - 60} ${y}, ${x1 + 60} ${y}" stroke="${on ? 'var(--sprout-accent)' : 'var(--sprout-strong-line)'}" stroke-width="${on ? 4 : 2}" fill="none"/>`;
+        s += `<rect x="${x1 + 60}" y="${y - 13}" width="250" height="26" rx="13" fill="${on ? 'var(--sprout-brand)' : g === 'первое' ? 'var(--sprout-raised)' : 'var(--sprout-soft)'}"/>`;
+        s += `<text x="${x1 + 72}" y="${y + 5}" font-size="14" font-weight="700" fill="${on ? 'var(--sprout-on-brand)' : 'var(--sprout-ink)'}">${id + 1}. ${t} (${g})</text>`;
       });
       eq.innerHTML = `<span class="hl">${m}</span> первых + <span class="hl">${n}</span> вторых = <span class="hl">${m + n}</span> способов взять одно блюдо`;
       setCount(cnt, Math.max(hi + 1, 0), m + n, 'вариант');
@@ -168,7 +168,7 @@ DEMOS.podium = (host) => {
   const pod = el('div', { class: 'stage', style: { minHeight: '140px', gap: '14px', alignItems: 'flex-end' } });
   const eq = el('div', { class: 'big-eq' });
   const list = el('div', { class: 'mini-list' });
-  f.body.append(el('p', { style: { textAlign: 'center', color: '#4A5568', margin: 0 } }, 'Участники'), pool, pod, eq, list);
+  f.body.append(el('p', { style: { textAlign: 'center', color: 'var(--sprout-muted)', margin: 0 } }, 'Участники'), pool, pod, eq, list);
   const pl = new Player(); const cnt = counterEl(f.controls);
   const heights = [110, 90, 76, 64];
   function draw() {
@@ -231,7 +231,7 @@ DEMOS.merge = (host) => {
       Object.values(groups).forEach((g, gi) => {
         const r = el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', animation: `pop .3s ease ${gi * 0.05}s both` } });
         if (phase === 1) g.forEach((a) => r.append(el('div', { class: 'mini' }, a.map((v) => ball(v, 'sm')))));
-        else r.append(el('div', { class: 'mini cur' }, '{', g[0].slice().sort().map((v) => ball(v, 'sm')), '}'), el('span', { style: { color: '#4A5568', fontWeight: 700 } }, `← было ${g.length} = ${k}! порядков`));
+        else r.append(el('div', { class: 'mini cur' }, '{', g[0].slice().sort().map((v) => ball(v, 'sm')), '}'), el('span', { style: { color: 'var(--sprout-muted)', fontWeight: 700 } }, `← было ${g.length} = ${k}! порядков`));
         stage.append(r);
       });
       eq.innerHTML = phase === 1
@@ -274,14 +274,14 @@ DEMOS.pascal = (host) => {
 DEMOS.lift = (host) => {
   let n = 8, k = 5;
   const f = frame(host, 'Лифт: каждый пассажир выбирает этаж (k = пассажиры, n = этажи)');
-  const box = el('div', { style: { position: 'relative', margin: 'auto', maxWidth: '560px', background: '#FBFAF6', border: '1px solid #E2DED3', borderRadius: '16px', overflow: 'hidden' } });
+  const box = el('div', { style: { position: 'relative', margin: 'auto', maxWidth: '560px', background: 'var(--sprout-raised)', border: '1px solid var(--sprout-line)', borderRadius: '16px', overflow: 'hidden' } });
   const eq = el('div', { class: 'big-eq' });
   f.body.append(box, eq);
   const pl = new Player(); let dots = [];
   function build() {
     box.innerHTML = ''; box.style.height = n * 46 + 'px';
-    for (let i = 0; i < n; i++) box.append(el('div', { style: { position: 'absolute', left: 0, right: 0, top: i * 46 + 'px', height: '46px', borderBottom: '1px solid #E2DED3', display: 'flex', alignItems: 'center', paddingLeft: '14px', fontWeight: 800, color: '#4A5568' } }, `${n + 1 - i} эт.`));
-    box.append(el('div', { style: { position: 'absolute', left: '76px', top: 0, bottom: 0, width: '5px', background: '#1E2A44' } }));
+    for (let i = 0; i < n; i++) box.append(el('div', { style: { position: 'absolute', left: 0, right: 0, top: i * 46 + 'px', height: '46px', borderBottom: '1px solid var(--sprout-line)', display: 'flex', alignItems: 'center', paddingLeft: '14px', fontWeight: 800, color: 'var(--sprout-muted)' } }, `${n + 1 - i} эт.`));
+    box.append(el('div', { style: { position: 'absolute', left: '76px', top: 0, bottom: 0, width: '5px', background: 'var(--sprout-ink)' } }));
     dots = Array.from({ length: k }, (_, j) => { const d = ball(j, 'sm'); d.textContent = j + 1; Object.assign(d.style, { position: 'absolute', left: '0', top: '0', transition: 'transform .6s cubic-bezier(.3,1.2,.5,1)' }); box.append(d); return d; });
     eq.innerHTML = `${Array(k).fill(`<span class="hl">${n}</span>`).join(' · ')} = ${n}<sup>${k}</sup> = <span class="hl">${fmt(n ** k)}</span> способов выйти`;
   }
@@ -301,9 +301,9 @@ DEMOS.lift = (host) => {
 DEMOS.word = (host) => {
   let word = 'ПАПКА', letters = [], perm = [], idx = 0, total = 1;
   const f = frame(host, 'Анаграммы: одинаковые буквы можно менять местами — слово не меняется');
-  const input = el('input', { value: word, maxlength: 12, style: { font: '700 20px Rubik', padding: '8px 12px', borderRadius: '12px', border: '2px solid #E2DED3', width: '200px', textTransform: 'uppercase' } });
+  const input = el('input', { value: word, maxlength: 12, style: { font: '600 18px var(--sprout-font)', padding: '8px 12px', width: '200px', textTransform: 'uppercase' } });
   const tiles = el('div', { style: { position: 'relative', height: '64px', margin: '14px auto' } });
-  const note = el('div', { style: { textAlign: 'center', minHeight: '26px', fontWeight: 700, color: '#2E7D5B' } });
+  const note = el('div', { style: { textAlign: 'center', minHeight: '26px', fontWeight: 700, color: 'var(--sprout-accent)' } });
   const eq = el('div', { class: 'big-eq' });
   const list = el('div', { class: 'mini-list' });
   f.body.append(el('div', { style: { display: 'flex', gap: '10px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' } }, el('b', {}, 'Слово:'), input), tiles, note, eq, list);
@@ -322,7 +322,7 @@ DEMOS.word = (host) => {
     total = fact(letters.length); Object.values(counts).forEach((v) => (total /= fact(v))); total = Math.round(total);
     const den = Object.entries(counts).filter(([, v]) => v > 1).map(([c, v]) => `${v}!`).join(' · ') || '1';
     const parts = Object.entries(counts).map(([c, v]) => `${c} — ${v}`).join(', ');
-    eq.innerHTML = `<div style="font-size:17px;color:#4A5568;font-weight:600">${letters.length} букв: ${parts}</div>${letters.length}! : (${den}) = ${fmt(fact(letters.length))} : ${fmt(fact(letters.length) / total)} = <span class="hl">${fmt(total)}</span> слов`;
+    eq.innerHTML = `<div style="font-size:17px;color:var(--sprout-muted);font-weight:600">${letters.length} букв: ${parts}</div>${letters.length}! : (${den}) = ${fmt(fact(letters.length))} : ${fmt(fact(letters.length) / total)} = <span class="hl">${fmt(total)}</span> слов`;
     sorted = letters.slice().sort(); idx = 0; list.innerHTML = '';
     if (letters.length <= 10) addMini(sorted.join(''));
     setCount(cnt, 1, total, 'слово'); note.textContent = '';
@@ -343,9 +343,9 @@ DEMOS.word = (host) => {
     pl.stop();
     const byLetter = {}; perm.forEach((ti, pos) => (byLetter[letters[ti]] = byLetter[letters[ti]] || []).push(pos));
     const dup = Object.values(byLetter).find((p) => p.length > 1);
-    if (!dup) { note.style.color = '#B84A12'; note.textContent = 'В этом слове все буквы разные — тогда ответ просто n!'; return; }
+    if (!dup) { note.style.color = 'var(--sprout-accent)'; note.textContent = 'В этом слове все буквы разные — тогда ответ просто n!'; return; }
     const [a, b] = dup; [perm[a], perm[b]] = [perm[b], perm[a]]; place();
-    note.style.color = '#2E7D5B'; note.textContent = 'Индексы поменялись, а слово осталось тем же! Поэтому делим на факториалы.';
+    note.style.color = 'var(--sprout-accent)'; note.textContent = 'Индексы поменялись, а слово осталось тем же! Поэтому делим на факториалы.';
   }, 'ghost');
   button(f.controls, 'Применить слово', setup, 'ghost');
   input.addEventListener('keydown', (e) => e.key === 'Enter' && setup());
@@ -369,11 +369,11 @@ DEMOS.stars = (host) => {
     shop.innerHTML = '';
     cnts.forEach((c, i) => {
       const stack = el('div', { class: 'stack' }); for (let j = 0; j < c; j++) stack.append(el('div', { class: 'cake', style: { background: COLORS[i] } }));
-      shop.append(el('div', { class: 'shelf' }, el('div', { class: 'name', style: { color: COLORS[i] } }, NAMES[i]), stack, el('div', { style: { fontFamily: 'Rubik', fontWeight: 700, fontSize: '20px' } }, String(c)),
+      shop.append(el('div', { class: 'shelf' }, el('div', { class: 'name', style: { color: `color-mix(in srgb, ${COLORS[i]} 55%, var(--sprout-ink))` } }, NAMES[i]), stack, el('div', { style: { fontWeight: 700, fontSize: '20px' } }, String(c)),
         el('div', { class: 'pm' }, el('button', { onclick: () => { pl.stop(); if (cnts[i] > 0) { cnts[i]--; draw(); } } }, '−'), el('button', { onclick: () => { pl.stop(); const s = cnts.reduce((a, b) => a + b, 0); if (s < k) { cnts[i]++; draw(); } } }, '+'))));
     });
     const s = cnts.reduce((a, b) => a + b, 0);
-    status.innerHTML = s === k ? `Набрано <b style="color:#2E7D5B">${s} из ${k}</b> — это одна из покупок` : `Набрано ${s} из ${k} — добавьте ещё ${k - s}`;
+    status.innerHTML = s === k ? `Набрано <b style="color:var(--sprout-accent)">${s} из ${k}</b> — это одна из покупок` : `Набрано ${s} из ${k} — добавьте ещё ${k - s}`;
     code.innerHTML = ''; let dg = '';
     cnts.forEach((c, i) => { for (let j = 0; j < c; j++) { code.append(el('div', { class: 's', style: { background: COLORS[i] } }, '●')); dg += '1'; } if (i < n - 1) { code.append(el('div', { class: 'b' })); dg += '|'; } });
     digits.textContent = dg;
@@ -439,7 +439,7 @@ DEMOS.chooser = (host) => {
     res.innerHTML = '';
     if (!r) { res.append(el('div', { class: 'name' }, 'Ответьте на вопросы'), el('p', {}, 'Подсказка: «порядок важен», если от перестановки выбранных элементов получается другой результат (другое число, другое распределение ролей).')); return; }
     const [name, formula, ex, page] = R[r];
-    res.append(el('div', { class: 'name' }, name), el('div', { html: katexStr('\\displaystyle ' + formula), style: { fontSize: '26px', margin: '14px 0' } }), el('p', { html: ex }), el('a', { href: '#/' + page, style: { color: '#F2B33D', fontWeight: 800 } }, 'Открыть тему с анимацией →'));
+    res.append(el('div', { class: 'name' }, name), el('div', { html: katexStr('\\displaystyle ' + formula), style: { fontSize: '26px', margin: '14px 0' } }), el('p', { html: ex }), el('a', { href: '#/' + page, style: { color: 'var(--sprout-accent)', fontWeight: 800 } }, 'Открыть тему с анимацией →'));
     tex(res);
   }
   draw();
