@@ -154,6 +154,29 @@ html[data-study] body {
   --gold: var(--sprout-accent);
 }
 
+/* The original is dark only: its panels keep fixed dark colors that the theme's
+   ink is unreadable on in light mode. Canvases draw their own dark backdrop. */
+[data-study="calculus-10"] :is(.top, .hero-lab, .node, .summary, .theory, .worked-example, .formula-lesson, .topic-flow li) {
+  background: var(--sprout-surface);
+  border-color: var(--sprout-line);
+}
+
+[data-study="calculus-10"] :is(.graph, .demo-visual) {
+  background: var(--sprout-raised);
+  border-color: var(--sprout-line);
+}
+
+[data-study="calculus-10"] h1 em { color: var(--sprout-accent); }
+[data-study="calculus-10"] .learning-goal {
+  border-color: var(--sprout-accent);
+  background: var(--sprout-raised);
+}
+
+[data-study="calculus-10"] .node[aria-pressed="true"] {
+  background: var(--sprout-soft);
+  border-color: var(--sprout-accent);
+}
+
 :root[data-study="stereometry-axioms"] {
   --blue: var(--sprout-accent);
   --paper: var(--sprout-bg);
